@@ -1,0 +1,9 @@
+== [1] 실서버 응답 · 헤더 ==
+== [2] TLS 인증서 ==
+  cert: finance.haebollag.com | issuer: Let's Encrypt | ~ Mar 26 21:50:02 2027 GMT
+== [3] 파일 · manifest · SW · 아이콘 ==
+== [4] Playwright 라이브 · 390×844 ==
+  saved live_finance_mobile.png
+  saved live_finance_statements.png
+
+=== LIVE RESULT: 74 PASS / 0 FAIL ===
