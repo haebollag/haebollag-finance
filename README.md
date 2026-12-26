@@ -1,6 +1,6 @@
 # 해볼락 재무 관리 앱 — v0.2 · `https://finance.haebollag.com` (샘플 체험 모드)
 
-해볼락 재무 관리 앱 **v0.2**입니다. 2026-12-26 **`https://finance.haebollag.com`** PWA로 라이브 배포했습니다.
+해볼락 재무 관리 앱 **v0.2**입니다. 2026-12-27 **`https://finance.haebollag.com`** PWA로 라이브 배포했습니다(GitHub Pages).
 **샘플 체험 모드** — 모든 숫자는 **가상 샘플**이고, 실제 Google 시트 연결은 **Google 시트 연결 대기** 상태입니다(`himiki@haebollag.com` 드라이브가 Pickle에서 `off`).
 **원본 엑셀/Google Drive 수정 0건 · 실제 법인 재무 숫자 0건.**
 
@@ -14,7 +14,7 @@
 - **`출자금`을 자산 → 자본(순자산)으로 교정** (v0.1 오분류)
 - **관리자 표기 = 주 관리자 `himiki@haebollag.com` (백승열 · 주 관리자)** — 2026-12-26 사용자 지시 “관리자는 히미키야”.
   **백업 #2 계정 `admin@haebollag.com`은 그대로 유지** (2중 월말 누적 백업 불변).
-- **PWA**: `manifest.json` · `sw.js`(네트워크 우선) · `staticwebapp.config.json`(CSP 등 보안 헤더) · 아이콘 7종(`icon-192/512`, `icon-maskable-512`, `apple-touch-icon`, `favicon.ico`, `favicon-16/32`) · **`홈 화면에 추가` 버튼 + iOS/Android 2컷 안내** · `‹ 업무 포털`(`https://work.haebollag.com`) 복귀 버튼
+- **PWA**: `manifest.json` · `sw.js`(네트워크 우선) · CSP/referrer `<meta>`(index.html head) · 아이콘 7종(`icon-192/512`, `icon-maskable-512`, `apple-touch-icon`, `favicon.ico`, `favicon-16/32`) · **`홈 화면에 추가` 버튼 + iOS/Android 2컷 안내** · `‹ 업무 포털`(`https://work.haebollag.com`) 복귀 버튼
 - **샘플 체험 모드 + Google 시트 연결 대기** 안내 상단 고정 (`샘플 체험 모드 · v0.2` 태그, `샘플 체험 모드 · 모든 숫자는 가상 샘플 · Google 시트 연결 대기`)
 - 각 계정 행 클릭 → `거래내역` 탭에서 그 과목만 필터 (손익계산서 24개 · 재무상태표 11개 · 계정과목 38개 전부)
 
@@ -24,7 +24,8 @@
 |---|---|
 | `FINANCE-SPEC.md` | 1단계 설계서 v0.2 — 2027년 `거래내역` 원장 스키마(14열 · 구분 6종 · 계정 37개) · 재무제표 계산 규칙(§7.6) · 2026년 읽기 전용 브릿지 · 보안 아키텍처 · **월말 2중 누적 백업(himiki / admin)** Apps Script 스니펫 · 2단계 체크리스트 · 38개 계정과목 부록 |
 | `index.html` | PWA v0.2 (단일 HTML · 외부 리소스 0 · 모바일 390×844 / PC 1280×800 · 다크 모드 토큰) |
-| `manifest.json` · `sw.js` · `staticwebapp.config.json` | PWA 매니페스트 · 네트워크 우선 서비스워커 · CSP/보안 헤더 |
+| `manifest.json` · `sw.js` · `.nojekyll` | PWA 매니페스트 · 네트워크 우선 서비스워커 · GitHub Pages Jekyll 비활성화 |
+| `staticwebapp.config.json` · `CNAME` | Azure Static Web Apps용 CSP/보안 헤더 설정(현재 호스팅엔 미사용·참고용) · GitHub Pages 사용자 지정 도메인 `finance.haebollag.com` |
 | `icon-192.png` · `icon-512.png` · `icon-maskable-512.png` · `apple-touch-icon.png` · `favicon.ico` · `favicon-16.png` · `favicon-32.png` | PWA·파비콘 아이콘 7종 (`make_icons.py`로 Pillow 직접 렌더링) |
 | `preview/live_finance_mobile.png` | **라이브** 390×844 · 기본 2027년 요약 (finance.haebollag.com) |
 | `preview/live_finance_statements.png` | **라이브** 390×844 · 재무제표 → 재무상태표 |
@@ -35,12 +36,13 @@
 | `test/verify_live.py` | 라이브 검증 (`https://finance.haebollag.com` HTTP 200·TLS·3세그먼트·모의 거래 입력·스크린샷) · `test/live.log` |
 | `make_icons.py` | 아이콘 7종 생성 스크립트 (Pillow) |
 
-## 배포 구조 (2026-12-26)
+## 배포 구조 (2026-12-27)
 
-- **라이브**: `https://finance.haebollag.com` (HTTPS 200 · Azure Static Web Apps 인증서)
+- **라이브**: `https://finance.haebollag.com` (HTTPS 200 · GitHub Pages + Let's Encrypt 자동 인증서 · Enforce HTTPS)
 - **GitHub**: `https://github.com/haebollag/haebollag-finance` (`main`) — 정적 UI만, 재무 데이터 0바이트
-- **Azure Static Web App**: `haebollag-finance` (Free · `centralus`) · GitHub Actions 자동 배포
-- **DNS**: Squarespace `haebollag.com` → **`CNAME finance` 1건만 추가** (기존 `www`·`monday`·`stock`·`work`·`approval`·apex·MX·SPF·DKIM 불변)
+- **호스팅**: **GitHub Pages** (branch `main` / root, `.nojekyll`) — 2026-12-27 Azure Portal 생성이 `InvalidSkuName: This subscription has too many static sites with SKU: Free`로 막혀(구독 Free SWA 10/10 사용, 증액 불가) 무료·삭제 0으로 같은 결과를 내는 Pages로 전환. `main`에 푸시하면 자동 재배포.
+  - GitHub Pages는 응답 헤더 사용자 지정 불가 → CSP·referrer는 `index.html` `<meta>`로 적용, 서버 헤더(nosniff·X-Frame-Options·HSTS)와 `cache-control: no-store`는 없음(기본 `max-age=600`). `staticwebapp.config.json`은 Azure용 참고 파일로 유지.
+- **DNS**: Squarespace `haebollag.com` → **`CNAME finance → haebollag.github.io` 1건만 추가** (기존 `www`·`monday`·`stock`·`work`·`approval`·apex·MX·SPF·DKIM 불변)
 - **`work.haebollag.com`의 `재무` 카드(준비 중)는 이번 작업에서 바꾸지 않음** — 별도로 연결 예정
 
 ## 로컬에서 보기

@@ -5,7 +5,7 @@
   preview/live_finance_mobile.png      390×844 · 기본 2027년 요약
   preview/live_finance_statements.png  390×844 · 재무제표 → 재무상태표
 """
-import hashlib, json, os, socket, ssl, sys, urllib.error, urllib.request
+import hashlib, json, os, re, socket, ssl, sys, urllib.error, urllib.request
 from io import BytesIO
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -52,16 +52,20 @@ def get(path='', timeout=20, redirect=True):
 
 
 # ── 1. HTTP 200 · 헤더
+# 호스팅 = GitHub Pages (Azure Free SWA는 구독당 10개 한도로 11번째 불가).
+# GitHub Pages는 응답 헤더를 사용자 지정할 수 없어 CSP·referrer는 index.html <meta>로 건다.
 print('== [1] 실서버 응답 · 헤더 ==')
 st, hdr, body = get('/')
 hl = {k.lower(): v for k, v in hdr.items()}
 t.ok(st == 200, f'GET / → 200 (실제 {st})')
-csp = hl.get('content-security-policy', '')
-t.ok("default-src 'self'" in csp and "connect-src 'self'" in csp and "frame-ancestors 'none'" in csp, f'CSP 적용 ({csp[:80]}…)')
-t.ok(hl.get('x-content-type-options') == 'nosniff', 'X-Content-Type-Options nosniff')
-t.ok(hl.get('x-frame-options') == 'DENY', 'X-Frame-Options DENY')
-t.ok('strict-transport-security' in hl, 'HSTS')
-t.ok('no-cache' in hl.get('cache-control', ''), f"index cache-control no-cache (실제 {hl.get('cache-control')})")
+lh = body.decode('utf-8')
+t.ok(hl.get('server', '') == 'GitHub.com', f"Server GitHub.com (실제 {hl.get('server')})")
+t.ok('http-equiv="Content-Security-Policy"' in lh, 'CSP meta 존재 (index.html)')
+csp_m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', lh)
+csp = csp_m.group(1) if csp_m else ''
+t.ok("default-src 'self'" in csp and "connect-src 'self'" in csp and "object-src 'none'" in csp and "worker-src 'self'" in csp and "form-action 'none'" in csp, f'CSP meta 지시문 ({csp[:80]}…)')
+t.ok('<meta name="referrer" content="strict-origin-when-cross-origin">' in lh, 'referrer meta strict-origin-when-cross-origin')
+t.ok('max-age=600' in hl.get('cache-control', ''), f"GitHub Pages cache-control max-age=600 (실제 {hl.get('cache-control')})")
 local_index = open(os.path.join(ROOT, 'index.html'), 'rb').read()
 t.ok(hashlib.sha256(body).hexdigest() == hashlib.sha256(local_index).hexdigest(), 'GET / = 로컬 index.html sha256 일치')
 
@@ -102,10 +106,11 @@ for path, fn in [('/index.html', 'index.html'), ('/manifest.json', 'manifest.jso
     local = open(os.path.join(ROOT, fn), 'rb').read()
     t.ok(s == 200 and hashlib.sha256(b).hexdigest() == hashlib.sha256(local).hexdigest(), f'{path} 200 · 로컬 {fn} sha256 일치')
     if path == '/sw.js':
-        t.ok('no-store' in hh.get('cache-control', ''), f"sw.js no-store (실제 {hh.get('cache-control')})")
+        t.ok('javascript' in hh.get('content-type', ''), f"sw.js content-type JS ({hh.get('content-type')})")
+        t.ok('max-age=600' in hh.get('cache-control', ''), f"sw.js GitHub Pages cache-control max-age=600 (실제 {hh.get('cache-control')})")
     if path == '/manifest.json':
         t.ok('application/manifest+json' in hh.get('content-type', '') or 'application/json' in hh.get('content-type', ''), f"manifest content-type ({hh.get('content-type')})")
-        t.ok('no-cache' in hh.get('cache-control', ''), 'manifest no-cache')
+        t.ok('max-age=600' in hh.get('cache-control', ''), f"manifest GitHub Pages cache-control max-age=600 (실제 {hh.get('cache-control')})")
 
 mf = json.loads(get('/manifest.json')[2].decode('utf-8'))
 t.ok(mf.get('name') == '해볼락 재무' and mf.get('short_name') == '해볼락 재무', f"manifest name ({mf.get('name')})")
