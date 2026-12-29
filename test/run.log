@@ -1,21 +1,13 @@
-== [1] 모바일 390×844 · 기본 2027 ==
-  saved proto_finance_mobile_2027.png
-== [2] 모바일 거래내역 · 검색/필터 · 거래 입력 ==
-== [3] 2026년 전환 · 읽기 전용 잠금 · 2026 재무제표 ==
-== [4] 재무제표 탭 · 손익계산서 ==
-  saved v02_mobile_statements_pl.png
-== [5] 재무상태표 · 자산 = 부채 + 자본 · 출자금 = 자본 ==
-  saved v02_mobile_statements_bs.png
-== [6] 계정과목(전체) 38개 · 38개 전부 클릭 필터 ==
-  saved proto_finance_mobile_accounts.png
-== [7] 내보내기 탭 · 2중 누적 백업 · 관리자 계정 표기 ==
-== [8] PC 1280×800 ==
-  saved proto_finance_desktop.png
-  saved v02_desktop_statements.png
-== [9] 다크 모드 스모크 ==
-== [10] PWA · manifest · 아이콘 · SW · 홈 화면에 추가 ==
-  saved pwa_install_ios_390x844.png
-  saved pwa_install_android_390x844.png
+== [0] 정적 파일 · 워커 보존 ==
+== [1] 첫 로드 · 빈 원장 ==
+== [2] 거래 입력 (createEntry) ==
+== [3] 검색 · 필터 ==
+== [4] 거래 수정 (updateEntry) ==
+== [5] 거래 삭제 (deleteEntry) ==
+== [6] 재무제표 · 계정과목 · 예산현황 ==
+== [7] 내보내기 · 부가세 · 변경로그 · CSV ==
+== [8] 비권한 계정 admin@ → FORBIDDEN ==
+== [9] 네트워크 오류 → 다시 시도 ==
+== [10] 서버 오류 응답 (UPSTREAM) ==
 
-
-=== RESULT: 274 PASS / 0 FAIL ===
+=== RESULT: 145 PASS / 0 FAIL ===

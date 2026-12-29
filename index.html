@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>해볼락 재무 · finance.haebollag.com</title>
-<meta name="description" content="해볼락(지역청년문화 사회적협동조합) 재무 관리 앱 v0.2 — 재무제표 탭(손익계산서·재무상태표·계정과목 38개) · 샘플 체험 모드(가상 샘플) · Google 시트 연결 대기">
+<meta name="description" content="해볼락(지역청년문화 사회적협동조합) 재무 관리 앱 — 재무제표 탭(손익계산서·재무상태표·계정과목 38개) · 2027년 해볼락 재무원장(Google Sheets) 실서비스 연결">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#f6efe2" media="(prefers-color-scheme: light)">
@@ -473,13 +473,39 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
 .ig-never{flex:none; border:0; background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; text-decoration:underline; text-underline-offset:2px; padding:10px 4px; cursor:pointer; font-family:inherit}
 .ig-ok{flex:1; min-height:48px; border:0; border-radius:13px; background:var(--sage); color:#fff8ef; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit}
 .ig-x:focus-visible,.ig-never:focus-visible,.ig-ok:focus-visible{outline:none; box-shadow:0 0 0 3px rgba(79,116,89,.45)}
+
+/* 실서비스 연결 안내 · 접근 권한 없음 */
+.live-note{margin:10px 2px 0; padding:8px 11px; border-radius:12px; background:var(--sage-bg); color:var(--sage-ink); font-size:11.5px; font-weight:650; line-height:1.45}
+.live-note b{font-weight:800}
+.badge.live{background:var(--sage-bg); color:var(--sage-ink); border-color:rgba(79,116,89,.35)}
+.tx[data-id]{cursor:pointer}
+.tx[data-id]:hover{background:var(--surface2)}
+.tx-empty{padding:14px 0; color:var(--muted); font-size:13px}
+.gate{max-width:460px; margin:0 auto; padding:calc(16px + env(safe-area-inset-top, 0px)) 16px 48px; min-height:100dvh}
+.gate .topline{margin-bottom:14px}
+.gate .card{text-align:center; padding:26px 20px 24px}
+.gate h2{margin:10px 0 4px; font-size:20px; letter-spacing:-.02em}
+.gate .gate-msg{margin:8px 0 0; font-size:13.5px; font-weight:650; word-break:keep-all}
+.gate .gate-hint{margin:10px 0 0; font-size:12.5px; color:var(--muted); line-height:1.55; word-break:keep-all}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="gate" id="gate" hidden>
+  <div class="topline">
+    <a class="back" href="https://work.haebollag.com">‹ 업무 포털</a>
+    <span class="proto-tag">접근 권한 없음</span>
+  </div>
+  <article class="card">
+    <div style="font-size:40px;line-height:1" aria-hidden="true">🔒</div>
+    <h2>접근 권한이 없어요</h2>
+    <p class="gate-msg" id="gateMsg"></p>
+    <p class="gate-hint">해볼락 재무는 주 관리자 계정(<b>himiki@haebollag.com</b>)만 쓸 수 있어요. 다른 Google 계정으로 로그인하려면 Cloudflare Access 에서 로그아웃한 뒤 다시 로그인해 주세요.</p>
+  </article>
+</div>
+<div class="wrap" id="wrap">
   <div class="topline">
     <a class="back" id="backLink" href="https://work.haebollag.com">‹ 업무 포털</a>
-    <span class="proto-tag">샘플 체험 모드 · v0.2</span>
+    <span class="proto-tag" id="modeTag">연결 중…</span>
   </div>
 
   <header class="hero">
@@ -493,7 +519,7 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
     </div>
     <div class="hero-txt">
       <h1>해볼락 재무</h1>
-      <p class="sub" id="heroSub">지역청년문화 사회적협동조합 · 2027년 장부 (기본)</p>
+      <p class="sub" id="heroSub">지역청년문화 사회적협동조합 · 재무원장</p>
     </div>
   </header>
 
@@ -501,17 +527,15 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
     <div class="year-wrap">
       <label class="sr-only" for="yearSelect">연도 선택</label>
       <select id="yearSelect" class="year-select" aria-label="연도 선택">
-        <option value="2027" selected>2027년 (기본)</option>
-        <option value="2026">2026년 · 읽기 전용</option>
+        <option value="2027" selected>2027년 · 재무원장</option>
       </select>
     </div>
     <div class="badges">
-      <span class="badge admin" id="adminBadge" title="주 관리자: himiki@haebollag.com (백승열 · 주 관리자) · 백업 #2: admin@haebollag.com">👤 주 관리자: himiki@haebollag.com (백승열)</span>
-      <span class="badge sample" id="sampleBadge">샘플 데이터</span>
-      <span class="badge ro" id="readonlyBadge" hidden>🔒 과거 자료 · 읽기 전용</span>
+      <span class="badge admin" id="adminBadge" title="로그인한 계정">👤 연결 확인 중…</span>
+      <span class="badge live" id="liveBadge">● 실서비스</span>
     </div>
   </div>
-  <p class="sample-note" id="sampleNote" title="실제 금액 아님 · 원본 엑셀·구글 드라이브는 건드리지 않았어요">샘플 체험 모드 · 모든 숫자는 <b>가상 샘플</b> · <b>Google 시트 연결 대기</b></p>
+  <p class="live-note" id="liveNote">재무원장을 불러오는 중…</p>
 
   <nav class="tabs" role="tablist" aria-label="화면 전환">
     <button class="tab" type="button" role="tab" id="tab-summary" data-tab="summary" aria-selected="true" aria-controls="view-summary"><span class="tab-ic" aria-hidden="true">📊</span><span>요약</span></button>
@@ -577,7 +601,7 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
       </div>
       <button class="btn primary" type="button" id="addTxBtn">＋ 거래 입력</button>
     </div>
-    <p class="ro-note" id="ledgerRoNote" hidden>🔒 2026년은 과거 자료(읽기 전용)라 새 거래를 추가할 수 없어요. 원본 엑셀 보호를 위해 수정·삭제도 막혀 있습니다.</p>
+    <p class="ro-note" id="ledgerRoNote" hidden></p>
 
     <div class="filters card">
       <input id="txSearch" type="search" placeholder="적요 · 거래처 · 계정과목 검색" aria-label="거래 검색" autocomplete="off">
@@ -640,8 +664,8 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
 
     <div class="export-grid">
       <article class="card export-card">
-        <h3 id="exportYearTitle">2027년 원장 엑셀(.xlsx) 백업</h3>
-        <p class="desc" id="exportDesc">통합 거래내역 1장을 기준으로 계정과목·월별·부가세 집계 시트를 함께 묶어 .xlsx 파일 하나로 내려받습니다.</p>
+        <h3 id="exportYearTitle">2027년 원장 거래내역 내보내기</h3>
+        <p class="desc" id="exportDesc">거래내역 시트의 모든 거래를 CSV 파일 하나로 내려받아요 (엑셀에서 바로 열 수 있는 UTF-8 BOM).</p>
 
         <div class="storage-map" id="storageMap">
           <div class="store-row">
@@ -662,7 +686,7 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
           <li><b>덮어쓰기 절대 없음</b> — 같은 날 다시 돌면 <code>_v2</code>, <code>_v3</code> … 새 파일로 추가</li>
           <li>admin 쪽 스크립트가 himiki 원본을 <b>읽기만</b> 해서 자기 드라이브에 복사 (단방향 Pull)</li>
           <li>앱 관리자(주 관리자)는 <b><code>himiki@haebollag.com</code></b> (백승열 · 주 관리자) — 원본 파일 소유도 himiki, <code>admin@haebollag.com</code>은 백업 #2(분리 보관) 계정 그대로</li>
-          <li><b>지금은 샘플 체험 모드 · Google 시트 연결 대기</b> — <code>himiki@haebollag.com</code> 드라이브 연결을 켜면 2027년 원장 시트와 실제로 이어져요. 실제 법인 숫자는 아직 0건(모두 가상 샘플)</li>
+          <li><b>실서비스 연결</b> — 화면과 데이터는 <code>2027년_해볼락_재무원장</code> Google Sheets 와 <code>/api</code>(Cloudflare Pages Worker → Apps Script)로 이어져요. 읽기·쓰기 모두 로그인한 주 관리자(<code>himiki@haebollag.com</code>)만 가능해요</li>
         </ul>
 
         <div class="auto-backup">
@@ -676,20 +700,26 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
         </div>
 
         <div class="backup-actions">
-          <button class="btn primary" type="button" id="btnExportXlsx">지금 .xlsx로 내보내기 (모의)</button>
+          <button class="btn primary" type="button" id="btnExportXlsx">거래내역 CSV로 내보내기</button>
           <span class="count" id="exportCount">—</span>
         </div>
         <ul class="backup-list" id="backupList"></ul>
       </article>
 
       <article class="card">
-        <h3>부가세 집계 요약 <span class="count">샘플</span></h3>
+        <h3>부가세 집계 요약 <span class="count" id="vatCount">집계_부가세 시트</span></h3>
         <p class="desc" style="margin:6px 0 0; font-size:12px; color:var(--muted)">거래내역의 부가세 열을 기수별로 자동 합산했어요 (1기 1~6월 · 2기 7~12월).</p>
         <table class="vat-table" id="vatTable">
           <thead><tr><th>기수</th><th>매출세액</th><th>매입세액</th><th>예상 납부</th></tr></thead>
           <tbody></tbody>
         </table>
         <p class="table-note">부가세매출 · 부가세매입 계정(신고·납부 기록)은 별도 계정과목으로 남고, 위 표는 실거래에 붙은 부가세만 집계합니다.</p>
+      </article>
+
+      <article class="card" id="logCard">
+        <h3>최근 변경 기록 <span class="count" id="logCount">—</span></h3>
+        <p class="desc" style="margin:6px 0 0; font-size:12px; color:var(--muted)">원장의 추가·수정·삭제는 <code>변경로그</code> 시트에 자동으로 남아요 (최근 50건).</p>
+        <ul class="txlist" id="logList"></ul>
       </article>
 
       <article class="card span2 security-card">
@@ -707,7 +737,7 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
   </section>
 
   <footer class="foot">
-    <p>해볼락 재무 · v0.2 · finance.haebollag.com · 샘플 체험 모드(가상 샘플만 · Google 시트 연결 대기)</p>
+    <p>해볼락 재무 · 실서비스 · finance.haebollag.com · 2027년 해볼락 재무원장(Google Sheets)</p>
     <button id="installBtn" class="install" type="button" hidden>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
       홈 화면에 추가
@@ -746,7 +776,7 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
       <label class="field"><span>날짜</span><input type="date" id="f-date" required></label>
       <label class="field"><span>구분</span><select id="f-kind"></select></label>
       <label class="field span2"><span>계정과목 (37개 중 선택)</span><select id="f-account"></select></label>
-      <label class="field span2"><span>적요</span><input id="f-desc" placeholder="예: 보드게임 워크숍 납품 (샘플)" maxlength="60" autocomplete="off"></label>
+      <label class="field span2"><span>적요</span><input id="f-desc" placeholder="예: 보드게임 워크숍 납품" maxlength="60" autocomplete="off"></label>
       <label class="field span2"><span>거래처</span><input id="f-vendor" placeholder="예: 진안 지역아동센터" maxlength="40" autocomplete="off"></label>
       <label class="field"><span>공급가액</span><input id="f-supply" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
       <label class="field"><span>부가세</span><input id="f-vat" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
@@ -758,6 +788,7 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
     </div>
     <p class="form-error" id="entryError" role="alert" hidden></p>
     <div class="sheet-actions">
+      <button type="button" class="btn ghost" id="entryDelete" hidden style="color:var(--clay-ink);border-color:var(--clay-ink)">삭제</button>
       <button type="button" class="btn ghost" id="entryCancel">취소</button>
       <button type="submit" class="btn primary" id="entrySave">원장에 저장</button>
     </div>
@@ -769,14 +800,13 @@ button.fs-row:focus-visible{outline:2px solid var(--sage); outline-offset:-2px; 
 <script>
 'use strict';
 /* ============================================================
-   해볼락 재무 · v0.2 (finance.haebollag.com · 샘플 체험 모드 · 가상 샘플 데이터만)
-   - 기본 연도 2027 / 과거 2026 읽기 전용
+   해볼락 재무 · 실서비스 (/api → Cloudflare Pages Worker → Apps Script → 2027년_해볼락_재무원장)
    - 4탭: 요약 · 거래내역 · 재무제표(손익계산서 · 재무상태표 · 계정과목) · 내보내기
-   - 주 관리자: himiki@haebollag.com (백승열 · 주 관리자) / 백업 #2: admin@haebollag.com
-   - Google 시트 연결 대기(샘플 체험 모드) — 실제 법인 숫자 0건
+   - 계정과목 37개·구분 6·결제수단 7·집계(손익계산서·재무상태표·부가세·예산현황)는 서버(시트) 값 그대로
+   - 주 관리자: himiki@haebollag.com · 그 외 계정은 FORBIDDEN → 접근 권한 없음 화면
    ============================================================ */
 
-/* ---------- 38개 계정과목 = 2026년 엑셀 31개 시트 이름 그대로 + 2027 표준 계정 7개 ---------- */
+const API_URL = '/api';
 const GROUPS = [
   { id:'budget',   name:'예산 · 총괄',        tint:'budget' },
   { id:'income',   name:'수입',              tint:'income' },
@@ -787,248 +817,9 @@ const GROUPS = [
   { id:'liab',     name:'부채',              tint:'liab' },
   { id:'equity',   name:'자본 (순자산)',      tint:'equity' },
 ];
-const ACCOUNTS = [
-  { name:'예산현황', group:'budget', kind:'총괄', inLedger:false },
-  { name:'서비스수입', group:'income', kind:'수입' },
-  { name:'보조금수익', group:'income', kind:'수입' },
-  { name:'이자수익', group:'income', kind:'수입' },
-  { name:'잡이익', group:'income', kind:'수입' },
-  { name:'매입원가', group:'purchase', kind:'비용' },
-  { name:'상용임금', group:'purchase', kind:'비용' },
-  { name:'일용임금', group:'purchase', kind:'비용' },
-  { name:'복리후생비', group:'opex', kind:'비용' },
-  { name:'접대비', group:'opex', kind:'비용' },
-  { name:'개발비', group:'opex', kind:'비용' },
-  { name:'통신비', group:'opex', kind:'비용' },
-  { name:'세금과공과', group:'opex', kind:'비용' },
-  { name:'수도광열비', group:'opex', kind:'비용' },
-  { name:'임차료', group:'opex', kind:'비용' },
-  { name:'보험료', group:'opex', kind:'비용' },
-  { name:'감가상각비', group:'opex', kind:'비용' },
-  { name:'소모품비', group:'opex', kind:'비용' },
-  { name:'광고선전비', group:'opex', kind:'비용' },
-  { name:'지급수수료', group:'opex', kind:'비용' },
-  { name:'운반비', group:'opex', kind:'비용' },
-  { name:'여비교통비', group:'opex', kind:'비용' },
-  { name:'이자비용', group:'opex', kind:'비용' },
-  { name:'기부금', group:'opex', kind:'비용' },
-  { name:'기타비용', group:'opex', kind:'비용' },
-  { name:'부가세매출', group:'vat', kind:'부가세' },
-  { name:'부가세매입', group:'vat', kind:'부가세' },
-  /* 자산 */
-  { name:'보통예금·현금', group:'assets', kind:'자산', isNew:true },
-  { name:'미수금', group:'assets', kind:'자산', isNew:true },
-  { name:'재고자산', group:'assets', kind:'자산', isNew:true },
-  { name:'임차보증금', group:'assets', kind:'자산' },
-  { name:'물품구입비', group:'assets', kind:'자산', note:'재고성 구분' },
-  { name:'비품(유형자산)', group:'assets', kind:'자산', isNew:true },
-  /* 부채 */
-  { name:'미지급금', group:'liab', kind:'부채', isNew:true },
-  { name:'예수금(4대보험·원천세)', group:'liab', kind:'부채', isNew:true },
-  { name:'선수금(보조금)', group:'liab', kind:'부채', isNew:true },
-  { name:'대출금', group:'liab', kind:'부채' },
-  /* 자본 (순자산) — v0.1에서 잘못 자산으로 묶었던 출자금을 교정 */
-  { name:'출자금', group:'equity', kind:'자본' },
-];
-const ACC_BY_NAME = {};
-ACCOUNTS.forEach(a => { ACC_BY_NAME[a.name] = a; });
-const LEDGER_ACCOUNTS = ACCOUNTS.filter(a => a.inLedger !== false);
-const KINDS = ['수입', '비용', '부가세', '자산', '부채', '자본'];
-const PAY_METHODS = ['계좌이체', '카드', '세금계산서', '자동이체', '계좌입금', '현금', '기타'];
-
-/* 입력 폼에서 부가세 자동 10%가 아닌(면세·인건비·이자·자금성 등) 계정 */
-const NO_VAT = new Set(['보조금수익','이자수익','잡이익','상용임금','일용임금','감가상각비','이자비용','세금과공과','수도광열비','보험료','기부금','여비교통비','기타비용','임차보증금','출자금','대출금','부가세매출','부가세매입','보통예금·현금','미수금','미지급금','예수금(4대보험·원천세)','선수금(보조금)']);
-
-/* ---------- 가상 샘플 데이터 (실제 법인 금액 아님!) ---------- */
-const SAMPLE = {
-  2027: {
-    recurring: [
-      ['상용임금', '직원 급여 (샘플)', '근로자 2명', 2150000, 0, '계좌이체'],
-      ['임차료', '사무실 임차료 (샘플)', '진안읍 사무실', 550000, 'auto', '계좌이체'],
-      ['통신비', '인터넷·전화 요금 (샘플)', '통신사', 165000, 'auto', '카드'],
-      ['이자비용', '대출 이자 (샘플)', '정책금융기관', 150000, 0, '계좌이체'],
-      ['감가상각비', '비품 감가상각 (샘플)', '-', 180000, 0, '-'],
-    ],
-    oneoff: [
-      [1, 12, '서비스수입', '보드게임 워크숍 운영 (샘플)', '진안 지역아동센터', 1800000, 'auto', '세금계산서'],
-      [2, 12, '서비스수입', '3D 퍼즐 제작 납품 (샘플)', '진안군청', 2400000, 'auto', '세금계산서'],
-      [3, 12, '서비스수입', '늘봄 보드게임 수업 (샘플)', '학교밖 늘봄교실', 3150000, 'auto', '세금계산서'],
-      [4, 12, '서비스수입', '굿즈 디자인 용역 (샘플)', '전북문화재단', 2200000, 'auto', '세금계산서'],
-      [5, 12, '서비스수입', '보드게임 워크숍 운영 (샘플)', '진안 지역아동센터', 2900000, 'auto', '세금계산서'],
-      [6, 12, '서비스수입', '기관 보드게임 납품 (샘플)', '진안고원마을', 4100000, 'auto', '세금계산서'],
-      [7, 12, '서비스수입', '3D 퍼즐 제작 납품 (샘플)', '진안군청', 2600000, 'auto', '세금계산서'],
-      [8, 12, '서비스수입', '늘봄 보드게임 수업 (샘플)', '학교밖 늘봄교실', 2350000, 'auto', '세금계산서'],
-      [9, 12, '서비스수입', '굿즈 디자인 용역 (샘플)', '전북문화재단', 3400000, 'auto', '세금계산서'],
-      [10, 12, '서비스수입', '보드게임 워크숍 운영 (샘플)', '진안 지역아동센터', 2750000, 'auto', '세금계산서'],
-      [11, 12, '서비스수입', '기관 보드게임 납품 (샘플)', '진안고원마을', 3900000, 'auto', '세금계산서'],
-      [12, 12, '서비스수입', '3D 퍼즐 제작 납품 (샘플)', '진안군청', 4800000, 'auto', '세금계산서'],
-      [3, 20, '보조금수익', '사회적기업 일자리창출 지원금 (샘플)', '진안군청', 12000000, 0, '계좌이체'],
-      [6, 20, '보조금수익', '청년 일경험 지원금 (샘플)', '진안군청', 8000000, 0, '계좌이체'],
-      [9, 20, '보조금수익', '문화사업 보조금 (샘플)', '전북문화재단', 4500000, 0, '계좌이체'],
-      [3, 28, '이자수익', '예금 이자 (샘플)', '거래은행', 12400, 0, '계좌입금'],
-      [6, 28, '이자수익', '예금 이자 (샘플)', '거래은행', 15800, 0, '계좌입금'],
-      [9, 28, '이자수익', '예금 이자 (샘플)', '거래은행', 18300, 0, '계좌입금'],
-      [12, 28, '이자수익', '예금 이자 (샘플)', '거래은행', 21000, 0, '계좌입금'],
-      [5, 18, '잡이익', '잡이익 입금 (샘플)', '—', 250000, 0, '계좌입금'],
-      [2, 8, '매입원가', '보드게임 원자재 매입 (샘플)', '인쇄 제작사', 1200000, 'auto', '세금계산서'],
-      [4, 8, '매입원가', '3D 퍼즐 생산 발주 (샘플)', '제조 협력사', 1750000, 'auto', '세금계산서'],
-      [6, 8, '매입원가', '보드게임 부자재 매입 (샘플)', '인쇄 제작사', 1450000, 'auto', '세금계산서'],
-      [8, 8, '매입원가', '굿즈 제작 발주 (샘플)', '제조 협력사', 980000, 'auto', '세금계산서'],
-      [10, 8, '매입원가', '보드게임 원자재 매입 (샘플)', '인쇄 제작사', 1520000, 'auto', '세금계산서'],
-      [12, 8, '매입원가', '포포팡 초도 생산 (샘플)', '제조 협력사', 2000000, 'auto', '세금계산서'],
-      [2, 14, '일용임금', '행사 진행 단기 인력 (샘플)', '일용근로자', 480000, 0, '계좌이체'],
-      [5, 14, '일용임금', '워크숍 보조 인력 (샘플)', '일용근로자', 620000, 0, '계좌이체'],
-      [8, 14, '일용임금', '제작 보조 인력 (샘플)', '일용근로자', 390000, 0, '계좌이체'],
-      [11, 14, '일용임금', '행사 진행 단기 인력 (샘플)', '일용근로자', 540000, 0, '계좌이체'],
-      [1, 22, '복리후생비', '직원 식대 (샘플)', '식당', 210000, 'auto', '카드'],
-      [3, 22, '복리후생비', '직원 간식·음료 (샘플)', '마트', 165000, 'auto', '카드'],
-      [7, 22, '복리후생비', '직원 식대 (샘플)', '식당', 240000, 'auto', '카드'],
-      [11, 22, '복리후생비', '직원 간식·음료 (샘플)', '마트', 180000, 'auto', '카드'],
-      [2, 19, '접대비', '거래처 미팅 다과 (샘플)', '카페', 95000, 'auto', '카드'],
-      [6, 19, '접대비', '협력사 식사 (샘플)', '식당', 140000, 'auto', '카드'],
-      [9, 19, '접대비', '거래처 다과 (샘플)', '카페', 110000, 'auto', '카드'],
-      [1, 16, '개발비', '보드게임 시제품 제작 (샘플)', '제조 협력사', 620000, 'auto', '세금계산서'],
-      [4, 16, '개발비', '신규 굿즈 시제품 (샘플)', '제조 협력사', 980000, 'auto', '세금계산서'],
-      [1, 20, '세금과공과', '지방소득세·등기 비용 (샘플)', '지자체', 120000, 0, '계좌이체'],
-      [4, 20, '세금과공과', '법인 제세공과금 (샘플)', '지자체', 350000, 0, '계좌이체'],
-      [7, 20, '세금과공과', '인지대·수수료 (샘플)', '지자체', 90000, 0, '계좌이체'],
-      [10, 20, '세금과공과', '법인 제세공과금 (샘플)', '지자체', 410000, 0, '계좌이체'],
-      [2, 15, '수도광열비', '전기·수도 요금 (샘플)', '한국전력', 78000, 0, '자동이체'],
-      [5, 15, '수도광열비', '전기·수도 요금 (샘플)', '한국전력', 64000, 0, '자동이체'],
-      [8, 15, '수도광열비', '전기·수도 요금 (샘플)', '한국전력', 92000, 0, '자동이체'],
-      [1, 25, '보험료', '사업장 보험료 (샘플)', '보험사', 480000, 0, '자동이체'],
-      [7, 25, '보험료', '사업장 보험료 (샘플)', '보험사', 460000, 0, '자동이체'],
-      [2, 21, '소모품비', '사무용품 구입 (샘플)', '문구점', 135000, 'auto', '카드'],
-      [5, 21, '소모품비', '사무용품 구입 (샘플)', '문구점', 88000, 'auto', '카드'],
-      [8, 21, '소모품비', '제작 소모품 구입 (샘플)', '문구점', 210000, 'auto', '카드'],
-      [11, 21, '소모품비', '사무용품 구입 (샘플)', '문구점', 156000, 'auto', '카드'],
-      [3, 24, '광고선전비', '홍보물 인쇄 (샘플)', '인쇄소', 520000, 'auto', '카드'],
-      [6, 24, '광고선전비', '온라인 광고 집행 (샘플)', '광고대행사', 750000, 'auto', '카드'],
-      [10, 24, '광고선전비', '홍보물 인쇄 (샘플)', '인쇄소', 640000, 'auto', '카드'],
-      [1, 26, '지급수수료', '회계·세무 수수료 (샘플)', '세무사무소', 180000, 'auto', '계좌이체'],
-      [4, 26, '지급수수료', '웹 호스팅·도메인 (샘플)', '호스팅사', 165000, 'auto', '카드'],
-      [7, 26, '지급수수료', '회계·세무 수수료 (샘플)', '세무사무소', 190000, 'auto', '계좌이체'],
-      [10, 26, '지급수수료', '웹 호스팅·도메인 (샘플)', '호스팅사', 175000, 'auto', '카드'],
-      [3, 11, '운반비', '택배·배송비 (샘플)', '택배사', 92000, 'auto', '카드'],
-      [7, 11, '운반비', '납품 운송비 (샘플)', '택배사', 128000, 'auto', '카드'],
-      [11, 11, '운반비', '택배·배송비 (샘플)', '택배사', 104000, 'auto', '카드'],
-      [2, 23, '여비교통비', '현장 방문 교통비 (샘플)', '주유소', 210000, 0, '카드'],
-      [5, 23, '여비교통비', '출장 교통비 (샘플)', '주유소', 175000, 0, '카드'],
-      [8, 23, '여비교통비', '현장 방문 교통비 (샘플)', '주유소', 240000, 0, '카드'],
-      [11, 23, '여비교통비', '출장 교통비 (샘플)', '주유소', 190000, 0, '카드'],
-      [12, 15, '기부금', '지역 기부 (샘플)', '진안 지역단체', 300000, 0, '계좌이체'],
-      [4, 27, '기타비용', '기타 잡비 (샘플)', '—', 65000, 0, '카드'],
-      [9, 27, '기타비용', '기타 잡비 (샘플)', '—', 72000, 0, '카드'],
-      [1, 25, '부가세매출', '1기 예정 부가세 신고 (샘플)', '국세청', 350000, 0, '계좌이체'],
-      [4, 25, '부가세매출', '1기 확정 부가세 신고 (샘플)', '국세청', 620000, 0, '계좌이체'],
-      [7, 25, '부가세매출', '2기 예정 부가세 신고 (샘플)', '국세청', 1050000, 0, '계좌이체'],
-      [10, 25, '부가세매출', '2기 확정 부가세 신고 (샘플)', '국세청', 830000, 0, '계좌이체'],
-      [1, 25, '부가세매입', '1기 예정 매입세액 (샘플)', '국세청', 210000, 0, '계좌이체'],
-      [4, 25, '부가세매입', '1기 확정 매입세액 (샘플)', '국세청', 380000, 0, '계좌이체'],
-      [7, 25, '부가세매입', '2기 예정 매입세액 (샘플)', '국세청', 590000, 0, '계좌이체'],
-      [10, 25, '부가세매입', '2기 확정 매입세액 (샘플)', '국세청', 460000, 0, '계좌이체'],
-      [1, 10, '임차보증금', '사무실 임차보증금 증액 (샘플)', '건물주', 3000000, 0, '계좌이체'],
-      [2, 5, '물품구입비', '판매용 완제품 구입 (샘플)', '제조 협력사', 2400000, 'auto', '세금계산서'],
-      [6, 5, '물품구입비', '판매용 완제품 구입 (샘플)', '제조 협력사', 1850000, 'auto', '세금계산서'],
-      [1, 15, '출자금', '조합 출자금 납입 (샘플)', '조합원', 1000000, 0, '계좌이체'],
-      [3, 30, '대출금', '정책자금 원금 상환 (샘플)', '정책금융기관', 1200000, 0, '계좌이체'],
-      [9, 30, '대출금', '정책자금 원금 상환 (샘플)', '정책금융기관', 1200000, 0, '계좌이체'],
-      /* --- 2027 신규 표준 계정 7개 샘플 거래 --- */
-      [1, 1, '보통예금·현금', '전년도 이월 보통예금 (샘플)', '거래은행', 20660000, 0, '계좌입금'],
-      [11, 28, '미수금', '기관 납품 외상 매출 (샘플)', '진안군청', 1800000, 0, '세금계산서'],
-      [8, 5, '재고자산', '판매용 완제품 재고 구입 (샘플)', '제조 협력사', 1500000, 'auto', '세금계산서'],
-      [5, 10, '비품(유형자산)', '사무용 노트북·비품 취득 (샘플)', '전자제품 매장', 1600000, 'auto', '카드'],
-      [12, 31, '미지급금', '12월분 임차료 미지급 (샘플)', '진안읍 사무실', 550000, 0, '기타'],
-      [12, 31, '미지급금', '12월분 회계 수수료 미지급 (샘플)', '세무사무소', 190000, 0, '기타'],
-      [12, 25, '예수금(4대보험·원천세)', '12월분 상용임금 원천세 예수 (샘플)', '국세청', 210000, 0, '계좌이체'],
-      [12, 25, '예수금(4대보험·원천세)', '12월분 4대보험 예수 (샘플)', '건강보험공단', 170000, 0, '계좌이체'],
-      [12, 20, '선수금(보조금)', '2028년 사업 보조금 선수령 (샘플)', '진안군청', 3000000, 0, '계좌이체'],
-    ],
-  },
-  2026: {
-    recurring: [
-      ['상용임금', '직원 급여 (샘플)', '근로자 2명', 2300000, 0, '계좌이체'],
-      ['임차료', '사무실 임차료 (샘플)', '진안읍 사무실', 520000, 'auto', '계좌이체'],
-      ['통신비', '인터넷·전화 요금 (샘플)', '통신사', 160000, 'auto', '카드'],
-      ['이자비용', '대출 이자 (샘플)', '정책금융기관', 200000, 0, '계좌이체'],
-      ['감가상각비', '비품 감가상각 (샘플)', '-', 180000, 0, '-'],
-    ],
-    oneoff: [
-      [3, 12, '서비스수입', '보드게임 워크숍 운영 (샘플)', '진안 지역아동센터', 4200000, 'auto', '세금계산서'],
-      [5, 12, '서비스수입', '기관 보드게임 납품 (샘플)', '진안군청', 6800000, 'auto', '세금계산서'],
-      [7, 12, '서비스수입', '3D 퍼즐 제작 납품 (샘플)', '진안군청', 5100000, 'auto', '세금계산서'],
-      [9, 12, '서비스수입', '늘봄 보드게임 수업 (샘플)', '학교밖 늘봄교실', 7300000, 'auto', '세금계산서'],
-      [11, 12, '서비스수입', '굿즈 디자인 용역 (샘플)', '전북문화재단', 6900000, 'auto', '세금계산서'],
-      [4, 20, '보조금수익', '사회적기업 일자리창출 지원금 (샘플)', '진안군청', 8500000, 0, '계좌이체'],
-      [8, 20, '보조금수익', '청년 사업 지원금 (샘플)', '진안군청', 4000000, 0, '계좌이체'],
-      [2, 28, '이자수익', '예금 이자 (샘플)', '거래은행', 9800, 0, '계좌입금'],
-      [8, 28, '이자수익', '예금 이자 (샘플)', '거래은행', 11200, 0, '계좌입금'],
-      [6, 18, '잡이익', '잡이익 입금 (샘플)', '—', 180000, 0, '계좌입금'],
-      [2, 8, '매입원가', '보드게임 원자재 매입 (샘플)', '인쇄 제작사', 2400000, 'auto', '세금계산서'],
-      [5, 8, '매입원가', '3D 퍼즐 생산 발주 (샘플)', '제조 협력사', 3100000, 'auto', '세금계산서'],
-      [8, 8, '매입원가', '보드게임 부자재 매입 (샘플)', '인쇄 제작사', 1850000, 'auto', '세금계산서'],
-      [11, 8, '매입원가', '굿즈 제작 발주 (샘플)', '제조 협력사', 2650000, 'auto', '세금계산서'],
-      [3, 14, '일용임금', '행사 진행 단기 인력 (샘플)', '일용근로자', 520000, 0, '계좌이체'],
-      [6, 14, '일용임금', '워크숍 보조 인력 (샘플)', '일용근로자', 480000, 0, '계좌이체'],
-      [9, 14, '일용임금', '제작 보조 인력 (샘플)', '일용근로자', 610000, 0, '계좌이체'],
-      [12, 14, '일용임금', '행사 진행 단기 인력 (샘플)', '일용근로자', 450000, 0, '계좌이체'],
-      [1, 22, '복리후생비', '직원 식대 (샘플)', '식당', 190000, 'auto', '카드'],
-      [4, 22, '복리후생비', '직원 간식·음료 (샘플)', '마트', 150000, 'auto', '카드'],
-      [7, 22, '복리후생비', '직원 식대 (샘플)', '식당', 220000, 'auto', '카드'],
-      [10, 22, '복리후생비', '직원 간식·음료 (샘플)', '마트', 170000, 'auto', '카드'],
-      [2, 19, '접대비', '거래처 미팅 다과 (샘플)', '카페', 85000, 'auto', '카드'],
-      [5, 19, '접대비', '협력사 식사 (샘플)', '식당', 120000, 'auto', '카드'],
-      [8, 19, '접대비', '거래처 다과 (샘플)', '카페', 95000, 'auto', '카드'],
-      [1, 16, '개발비', '보드게임 시제품 제작 (샘플)', '제조 협력사', 700000, 'auto', '세금계산서'],
-      [4, 16, '개발비', '신규 굿즈 시제품 (샘플)', '제조 협력사', 1150000, 'auto', '세금계산서'],
-      [9, 16, '개발비', '보드게임 시제품 제작 (샘플)', '제조 협력사', 880000, 'auto', '세금계산서'],
-      [1, 20, '세금과공과', '법인 제세공과금 (샘플)', '지자체', 110000, 0, '계좌이체'],
-      [4, 20, '세금과공과', '법인 제세공과금 (샘플)', '지자체', 320000, 0, '계좌이체'],
-      [7, 20, '세금과공과', '인지대·수수료 (샘플)', '지자체', 85000, 0, '계좌이체'],
-      [10, 20, '세금과공과', '법인 제세공과금 (샘플)', '지자체', 380000, 0, '계좌이체'],
-      [2, 15, '수도광열비', '전기·수도 요금 (샘플)', '한국전력', 72000, 0, '자동이체'],
-      [5, 15, '수도광열비', '전기·수도 요금 (샘플)', '한국전력', 58000, 0, '자동이체'],
-      [8, 15, '수도광열비', '전기·수도 요금 (샘플)', '한국전력', 86000, 0, '자동이체'],
-      [11, 15, '수도광열비', '전기·수도 요금 (샘플)', '한국전력', 80000, 0, '자동이체'],
-      [1, 25, '보험료', '사업장 보험료 (샘플)', '보험사', 450000, 0, '자동이체'],
-      [7, 25, '보험료', '사업장 보험료 (샘플)', '보험사', 430000, 0, '자동이체'],
-      [2, 21, '소모품비', '사무용품 구입 (샘플)', '문구점', 125000, 'auto', '카드'],
-      [5, 21, '소모품비', '사무용품 구입 (샘플)', '문구점', 80000, 'auto', '카드'],
-      [8, 21, '소모품비', '제작 소모품 구입 (샘플)', '문구점', 195000, 'auto', '카드'],
-      [11, 21, '소모품비', '사무용품 구입 (샘플)', '문구점', 145000, 'auto', '카드'],
-      [3, 24, '광고선전비', '홍보물 인쇄 (샘플)', '인쇄소', 480000, 'auto', '카드'],
-      [6, 24, '광고선전비', '온라인 광고 집행 (샘플)', '광고대행사', 690000, 'auto', '카드'],
-      [10, 24, '광고선전비', '홍보물 인쇄 (샘플)', '인쇄소', 590000, 'auto', '카드'],
-      [1, 26, '지급수수료', '회계·세무 수수료 (샘플)', '세무사무소', 170000, 'auto', '계좌이체'],
-      [4, 26, '지급수수료', '웹 호스팅·도메인 (샘플)', '호스팅사', 155000, 'auto', '카드'],
-      [7, 26, '지급수수료', '회계·세무 수수료 (샘플)', '세무사무소', 180000, 'auto', '계좌이체'],
-      [10, 26, '지급수수료', '웹 호스팅·도메인 (샘플)', '호스팅사', 165000, 'auto', '카드'],
-      [3, 11, '운반비', '택배·배송비 (샘플)', '택배사', 85000, 'auto', '카드'],
-      [7, 11, '운반비', '납품 운송비 (샘플)', '택배사', 115000, 'auto', '카드'],
-      [11, 11, '운반비', '택배·배송비 (샘플)', '택배사', 95000, 'auto', '카드'],
-      [2, 23, '여비교통비', '현장 방문 교통비 (샘플)', '주유소', 190000, 0, '카드'],
-      [5, 23, '여비교통비', '출장 교통비 (샘플)', '주유소', 160000, 0, '카드'],
-      [8, 23, '여비교통비', '현장 방문 교통비 (샘플)', '주유소', 220000, 0, '카드'],
-      [11, 23, '여비교통비', '출장 교통비 (샘플)', '주유소', 175000, 0, '카드'],
-      [12, 15, '기부금', '지역 기부 (샘플)', '진안 지역단체', 250000, 0, '계좌이체'],
-      [4, 27, '기타비용', '기타 잡비 (샘플)', '—', 60000, 0, '카드'],
-      [9, 27, '기타비용', '기타 잡비 (샘플)', '—', 65000, 0, '카드'],
-      [1, 25, '부가세매출', '1기 예정 부가세 신고 (샘플)', '국세청', 320000, 0, '계좌이체'],
-      [4, 25, '부가세매출', '1기 확정 부가세 신고 (샘플)', '국세청', 580000, 0, '계좌이체'],
-      [7, 25, '부가세매출', '2기 예정 부가세 신고 (샘플)', '국세청', 990000, 0, '계좌이체'],
-      [10, 25, '부가세매출', '2기 확정 부가세 신고 (샘플)', '국세청', 780000, 0, '계좌이체'],
-      [1, 25, '부가세매입', '1기 예정 매입세액 (샘플)', '국세청', 190000, 0, '계좌이체'],
-      [4, 25, '부가세매입', '1기 확정 매입세액 (샘플)', '국세청', 360000, 0, '계좌이체'],
-      [7, 25, '부가세매입', '2기 예정 매입세액 (샘플)', '국세청', 550000, 0, '계좌이체'],
-      [10, 25, '부가세매입', '2기 확정 매입세액 (샘플)', '국세청', 430000, 0, '계좌이체'],
-      [1, 10, '임차보증금', '사무실 임차보증금 (샘플)', '건물주', 3000000, 0, '계좌이체'],
-      [2, 5, '물품구입비', '판매용 완제품 구입 (샘플)', '제조 협력사', 2200000, 'auto', '세금계산서'],
-      [6, 5, '물품구입비', '판매용 완제품 구입 (샘플)', '제조 협력사', 1700000, 'auto', '세금계산서'],
-      [1, 15, '출자금', '조합 출자금 납입 (샘플)', '조합원', 1000000, 0, '계좌이체'],
-      [3, 30, '대출금', '정책자금 원금 상환 (샘플)', '정책금융기관', 1000000, 0, '계좌이체'],
-      [9, 30, '대출금', '정책자금 원금 상환 (샘플)', '정책금융기관', 1000000, 0, '계좌이체'],
-    ],
-  },
+const API_GROUP_TO_ID = {
+  '수입':'income', '매입·인건비':'purchase', '매입 · 인건비':'purchase', '운영비':'opex',
+  '부가세':'vat', '자산':'assets', '부채':'liab', '자본·순자산':'equity', '자본 (순자산)':'equity', '예산·총괄':'budget'
 };
 
 /* ---------- helpers ---------- */
@@ -1039,212 +830,332 @@ function fmtWon(n) {
   return (v < 0 ? '−' : '') + '₩' + Math.abs(v).toLocaleString('ko-KR');
 }
 function pad2(n){ return String(n).padStart(2, '0'); }
-function nowStamp() {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+function toNum(v){
+  if (v === null || v === undefined) return 0;
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  const s = String(v).replace(/,/g, '').replace(/[₩\s%]/g, '').trim();
+  if (s === '' || s === '—' || s === '-' || s === '–') return 0;
+  const n = Number(s);
+  return isFinite(n) ? n : 0;
 }
-function vatFor(account, supply) {
-  if (NO_VAT.has(account)) return 0;
-  return Math.round(Number(supply || 0) * 0.1);
-}
-
-/* ---------- sample ledger build ---------- */
-function mkTx(year, seq, month, day, account, desc, vendor, supply, vat, pay) {
-  const acc = ACC_BY_NAME[account];
-  const kind = acc ? acc.kind : '비용';
-  const vatVal = vat === 'auto' ? Math.round(supply * 0.1) : Number(vat || 0);
-  return {
-    id: `${String(year).slice(2)}-${String(seq).padStart(3, '0')}`,
-    date: `${year}-${pad2(month)}-${pad2(day)}`,
-    kind, account, desc, vendor: vendor || '—',
-    supply, vat: vatVal, total: supply + vatVal,
-    pay: pay || '계좌이체',
-    evidence: '', note: '',
-    by: '백승열',
-    updated: `${year}-${pad2(month)}-${pad2(day)} 09:00`,
-  };
-}
-function buildYear(year) {
-  const cfg = SAMPLE[year];
-  const out = [];
-  let seq = 1;
-  for (let m = 1; m <= 12; m++) {
-    for (const r of cfg.recurring) out.push(mkTx(year, seq++, m, 25, r[0], r[1], r[2], r[3], r[4], r[5]));
-  }
-  for (const o of cfg.oneoff) out.push(mkTx(year, seq++, o[0], o[1], o[2], o[3], o[4], o[5], o[6], o[7]));
-  out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1)));
-  return out;
-}
-const TX = { 2027: buildYear(2027), 2026: buildYear(2026) };
+function blankCell(v){ return v === null || v === undefined || String(v).trim() === ''; }
+function todayStr(){ const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
 
 /* ---------- state ---------- */
 const state = {
-  year: 2027,
-  tab: 'summary',
-  seg: 'pl',
-  opexOpen: false,
+  ready: false, loading: false, error: null, forbidden: null,
+  user: null, year: 2027, mode: '', version: '',
+  kinds: [], methods: [], accounts: [], accByName: {},
+  entries: [], entriesTotal: 0,
+  summary: null, stats: null, logs: [],
+  tab: 'summary', seg: 'pl', opexOpen: false,
   ledger: { q: '', account: 'ALL', kind: 'ALL', limit: 20 },
-  accountDetail: null,
-  vatManual: false,
-  newSeq: 0,
+  accountDetail: null, vatManual: false, editing: null,
   backups: [],
 };
 
-/* ---------- compute ---------- */
-function computeStats(year) {
-  const list = TX[year];
-  const monthly = Array.from({ length: 12 }, () => ({ rev: 0, exp: 0 }));
-  let revenue = 0, totalIncome = 0, grant = 0, cost = 0, vatOut = 0, vatIn = 0;
-  for (const t of list) {
-    const mi = Number(t.date.slice(5, 7)) - 1;
-    if (t.account === '서비스수입') { revenue += t.supply; if (monthly[mi]) monthly[mi].rev += t.supply; }
-    if (t.kind === '수입') { totalIncome += t.supply; vatOut += t.vat; }
-    if (t.account === '보조금수익') grant += t.supply;
-    if (t.kind === '비용') { cost += t.supply; if (monthly[mi]) monthly[mi].exp += t.supply; }
-    if (t.kind === '비용' || t.kind === '자산') vatIn += t.vat;
+function ApiError(code, message){ this.code = code; this.message = message; }
+ApiError.prototype = Object.create(Error.prototype);
+
+function apiCall(action, payload){
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: action, payload: payload || {} })
+  }).then(res => res.text().then(txt => {
+    let data = null;
+    try { data = JSON.parse(txt); } catch (e) { data = null; }
+    if (!data || typeof data !== 'object') {
+      if (res.status === 0 || res.type === 'opaqueredirect') throw new ApiError('auth', '로그인이 만료됐어요 — 페이지를 새로고침해 다시 로그인해 주세요.');
+      throw new ApiError('bad_response', '서버 응답을 읽지 못했어요 (' + res.status + '). 잠시 뒤 다시 시도해 주세요.');
+    }
+    if (data.ok === true) return data.data || {};
+    const err = data.error || {};
+    throw new ApiError(err.code || ('http_' + res.status), err.message || '요청을 처리하지 못했어요.');
+  }), () => {
+    throw new ApiError('network', '서버에 연결하지 못했어요. 로그인이 만료됐다면 페이지를 새로고침해 다시 로그인해 주세요.');
+  });
+}
+
+/* ---------- 시트 집계 그리드 파서 (getSummary 값 그대로) ---------- */
+function parseMonthly(grid){
+  const rows = grid || [];
+  const months = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, revenue: 0, grant: 0, totalIncome: 0, cost: 0, operating: 0 }));
+  let total = null;
+  let header = -1;
+  for (let i = 0; i < rows.length; i++) { if (String((rows[i] || [])[0] || '').trim() === '월') { header = i; break; } }
+  if (header >= 0) {
+    for (let i = header + 1; i < rows.length; i++) {
+      const r = rows[i] || []; const label = String(r[0] || '').trim();
+      const m = /^(\d+)\s*월$/.exec(label);
+      if (m) {
+        const mi = Number(m[1]);
+        if (mi >= 1 && mi <= 12) months[mi - 1] = { month: mi, revenue: toNum(r[1]), grant: toNum(r[2]), totalIncome: toNum(r[3]), cost: toNum(r[4]), operating: toNum(r[5]) };
+      } else if (label === '합계') {
+        total = { revenue: toNum(r[1]), grant: toNum(r[2]), totalIncome: toNum(r[3]), cost: toNum(r[4]), operating: toNum(r[5]) };
+      }
+    }
   }
-  const profit = totalIncome - cost;
-  return {
-    revenue, totalIncome, grant, cost, profit,
-    margin: totalIncome ? (profit / totalIncome * 100) : 0,
-    vatOut, vatIn, vatDue: vatOut - vatIn, monthly,
+  if (!total) total = months.reduce((a, m) => ({ revenue: a.revenue + m.revenue, grant: a.grant + m.grant, totalIncome: a.totalIncome + m.totalIncome, cost: a.cost + m.cost, operating: a.operating + m.operating }), { revenue: 0, grant: 0, totalIncome: 0, cost: 0, operating: 0 });
+  return { months, total };
+}
+function parseVat(grid){
+  const rows = grid || [];
+  const out = [];
+  let header = -1;
+  for (let i = 0; i < rows.length; i++) { if (String((rows[i] || [])[0] || '').trim() === '기수') { header = i; break; } }
+  if (header >= 0) {
+    for (let i = header + 1; i < rows.length; i++) {
+      const r = rows[i] || []; const gisu = String(r[0] || '').trim();
+      if (!gisu) continue;
+      const period = String(r[1] || '').trim();
+      out.push({
+        gisu: gisu, period: period,
+        label: gisu === '합계' ? '합계' : (period ? `${gisu} (${period})` : gisu),
+        out: toNum(r[2]), inCost: toNum(r[3]), inAsset: toNum(r[4]), inTotal: toNum(r[5]), due: toNum(r[6]),
+        isTotal: gisu === '합계' || gisu.indexOf('합계') >= 0,
+      });
+    }
+  }
+  return out;
+}
+function parseStatement(grid){
+  const rows = grid || [];
+  const pl = { income: [], purchase: [], opex: [], incomeTotal: 0, costTotal: 0, purchaseTotal: 0, opexTotal: 0, operating: 0 };
+  const bs = { items: [], assetsTotal: 0, liabilitiesTotal: 0, equityTotal: 0, check: { text: '', ok: false, diff: 0 }, netIncome: 0, retained: null };
+  let mode = null;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const c0 = String(r[0] == null ? '' : r[0]).trim();
+    const c1 = String(r[1] == null ? '' : r[1]).trim();
+    if (c0 === '구분' && c1 === '계정과목') { mode = 'pl'; continue; }
+    if (c0 === '구분' && c1 === '계정') { mode = 'bs'; continue; }
+    if (c0 === '검사') {
+      bs.check.text = String(r[4] == null ? '' : r[4]).trim();
+      bs.check.diff = toNum(r[2]);
+      bs.check.ok = bs.check.text.indexOf('✓') >= 0 || String(r[3] || '').indexOf('✓') >= 0;
+      mode = null; continue;
+    }
+    if (c0.indexOf('■') === 0) { mode = null; continue; }
+    if (mode === 'pl') {
+      if (c0 === '수입') pl.income.push({ name: c1, amount: toNum(r[2]) });
+      else if (c0 === '비용') {
+        const g = String(r[3] || '');
+        (g.indexOf('운영비') >= 0 ? pl.opex : pl.purchase).push({ name: c1, amount: toNum(r[2]) });
+      } else if (c0 === '소계' && c1.indexOf('수입') === 0) pl.incomeTotal = toNum(r[2]);
+      else if (c0 === '소계' && c1.indexOf('비용') === 0) pl.costTotal = toNum(r[2]);
+      else if (c0 === '영업이익') { pl.operating = toNum(r[2]); bs.netIncome = toNum(r[2]); }
+    } else if (mode === 'bs') {
+      if (c0 === '자산' || c0 === '부채' || c0 === '자본') {
+        const it = { section: c0, name: c1, opening: toNum(r[2]), delta: toNum(r[3]), closing: toNum(r[4]), note: String(r[5] || '').trim() };
+        bs.items.push(it);
+        if (c0 === '자본' && c1.indexOf('이익잉여금') === 0) bs.retained = it;
+      } else if (c0 === '소계') {
+        if (c1.indexOf('자산') === 0) bs.assetsTotal = toNum(r[4]);
+        else if (c1.indexOf('부채') === 0) bs.liabilitiesTotal = toNum(r[4]);
+        else if (c1.indexOf('자본') === 0) bs.equityTotal = toNum(r[4]);
+      }
+    }
+  }
+  pl.purchaseTotal = pl.purchase.reduce((a, x) => a + x.amount, 0);
+  pl.opexTotal = pl.opex.reduce((a, x) => a + x.amount, 0);
+  if (!pl.incomeTotal) pl.incomeTotal = pl.income.reduce((a, x) => a + x.amount, 0);
+  if (!pl.costTotal) pl.costTotal = pl.purchaseTotal + pl.opexTotal;
+  if (!pl.operating && !bs.netIncome) { pl.operating = pl.incomeTotal - pl.costTotal; bs.netIncome = pl.operating; }
+  return { pl, bs };
+}
+function parseByAccount(grid){
+  const rows = grid || [];
+  const map = {};
+  let header = -1;
+  for (let i = 0; i < rows.length; i++) { if (String((rows[i] || [])[1] || '').trim() === '계정과목') { header = i; break; } }
+  if (header >= 0) {
+    for (let i = header + 1; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const name = String(r[1] == null ? '' : r[1]).trim();
+      if (!name || name.indexOf('합계') === 0) continue;
+      map[name] = { annual: toNum(r[15]), vat: toNum(r[16]), total: toNum(r[17]), count: toNum(r[18]) };
+    }
+  }
+  return map;
+}
+function parseBudget(grid){
+  const rows = grid || [];
+  const out = [];
+  let header = -1;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] || [];
+    if (String(r[0] || '').trim() === '항목' && String(r[1] || '').indexOf('구성') >= 0) { header = i; break; }
+  }
+  if (header >= 0) {
+    for (let i = header + 1; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const label = String(r[0] || '').trim();
+      if (!label) break;
+      out.push({
+        label: label,
+        composed: String(r[1] || '').trim(),
+        budget: blankCell(r[2]) ? null : toNum(r[2]),
+        actual: toNum(r[3]),
+        left: blankCell(r[4]) ? null : toNum(r[4]),
+        rate: blankCell(r[5]) ? null : toNum(r[5]),
+      });
+    }
+  }
+  return out;
+}
+
+function applySummary(grids){
+  grids = grids || {};
+  const monthly = parseMonthly(grids.monthly);
+  const vat = parseVat(grids.vat);
+  const st = parseStatement(grids.statement);
+  const byAcc = parseByAccount(grids.byAccount);
+  const budget = parseBudget(grids.budget);
+  state.summary = { monthly: monthly.months, monthlyTotal: monthly.total, vat: vat, pl: st.pl, bs: st.bs, byAccount: byAcc, budget: budget };
+  const t = monthly.total;
+  const vt = vat.find(x => x.isTotal) || vat[vat.length - 1] || { out: 0, inTotal: 0, due: 0 };
+  state.stats = {
+    revenue: t.revenue, totalIncome: t.totalIncome, grant: t.grant, cost: t.cost, profit: t.operating,
+    margin: t.totalIncome ? (t.operating / t.totalIncome * 100) : 0,
+    vatOut: vt.out, vatIn: vt.inTotal, vatDue: vt.due,
+    monthly: monthly.months,
   };
 }
-/* ---------- 재무제표: 손익계산서 · 재무상태표 (v0.2) ---------- */
-/* 재무상태표 기초 잔액(1/1) — 전부 가상 샘플.
-   기말 = 기초 + 당기 증감이고, 보통예금·현금만 ‘자산 = 부채 + 자본’ 대차 균형으로 맞춘다. */
-const BS_OPENING = {
-  2027: { receivable: 0, inventory: 0, deposit: 3000000, goods: 3900000, equipment: 5840000,
-          payable: 0, withholding: 0, advance: 0, loan: 38000000, capital: 15000000, retainedOpening: -19600000 },
-  2026: { receivable: 0, inventory: 0, deposit: 0, goods: 0, equipment: 8000000,
-          payable: 0, withholding: 0, advance: 0, loan: 40000000, capital: 14000000, retainedOpening: 0 },
-};
-const BS_ACCT = {
-  cash: '보통예금·현금', receivable: '미수금', inventory: '재고자산', deposit: '임차보증금',
-  goods: '물품구입비', equipment: '비품(유형자산)',
-  payable: '미지급금', withholding: '예수금(4대보험·원천세)', advance: '선수금(보조금)',
-  loan: '대출금', capital: '출자금',
-};
-const BS_KEY_BY_NAME = {};
-Object.keys(BS_ACCT).forEach(k => { BS_KEY_BY_NAME[BS_ACCT[k]] = k; });
-const BS_ORDER = {
-  assets: ['보통예금·현금', '미수금', '재고자산', '임차보증금', '물품구입비', '비품(유형자산)'],
-  liab: ['미지급금', '예수금(4대보험·원천세)', '선수금(보조금)', '대출금'],
-  equity: ['출자금'],
-};
 
-function computePL(year) {
-  const list = TX[year];
-  const sumOf = name => list.filter(t => t.account === name).reduce((a, t) => a + t.supply, 0);
-  const pick = pred => ACCOUNTS.filter(pred).map(a => ({
-    name: a.name, amount: sumOf(a.name), isNew: !!a.isNew,
-    flag: a.note || (a.name === '서비스수입' ? '매출' : ''),
-  }));
-  const sum = rows => rows.reduce((a, r) => a + r.amount, 0);
-  const income = pick(a => a.kind === '수입');
-  const purchase = pick(a => a.group === 'purchase');
-  const opex = pick(a => a.group === 'opex');
-  const incomeTotal = sum(income), purchaseTotal = sum(purchase), opexTotal = sum(opex);
-  const costTotal = purchaseTotal + opexTotal;
-  return { income, purchase, opex, incomeTotal, purchaseTotal, opexTotal, costTotal, operating: incomeTotal - costTotal };
+/* ---------- load ---------- */
+function setNote(text, isError){
+  const el = $('liveNote'); if (!el) return;
+  el.className = isError ? 'sample-note' : 'live-note';
+  el.innerHTML = text;
 }
 
-function computeBS(year) {
-  const list = TX[year];
-  const o = BS_OPENING[year];
-  const moved = name => list.filter(t => t.account === name).reduce((a, t) => a + t.supply, 0);
-  const receivable = o.receivable + moved(BS_ACCT.receivable);
-  const inventory = o.inventory + moved(BS_ACCT.inventory);
-  const deposit = o.deposit + moved(BS_ACCT.deposit);
-  const goods = o.goods + moved(BS_ACCT.goods);
-  const equipment = o.equipment + moved(BS_ACCT.equipment) - moved('감가상각비'); // 감가상각비는 비품에서 차감
-  const payable = o.payable + moved(BS_ACCT.payable);
-  const withholding = o.withholding + moved(BS_ACCT.withholding);
-  const advance = o.advance + moved(BS_ACCT.advance);
-  const loan = o.loan - moved(BS_ACCT.loan); // 대출금 거래는 상환(감소)으로 계산
-  const capital = o.capital + moved(BS_ACCT.capital);
-  const netIncome = computeStats(year).profit;
-  const retained = o.retainedOpening + netIncome;
-  const liabilitiesTotal = payable + withholding + advance + loan;
-  const equityTotal = capital + retained;
-  const assetsTotal = liabilitiesTotal + equityTotal;
-  const nonCash = receivable + inventory + deposit + goods + equipment;
-  const cash = assetsTotal - nonCash; // 대차 균형으로 맞춘 보통예금·현금 (가상 샘플)
-  const assetsSum = cash + nonCash;
-  return {
-    cash, receivable, inventory, deposit, goods, equipment, nonCash, assetsTotal: assetsSum,
-    payable, withholding, advance, loan, liabilitiesTotal,
-    capital, retained, retainedOpening: o.retainedOpening, netIncome, equityTotal,
-    liabilitiesAndEquity: liabilitiesTotal + equityTotal,
-    balanced: assetsSum === liabilitiesTotal + equityTotal,
-    diff: assetsSum - (liabilitiesTotal + equityTotal),
-  };
+function showLoadError(err){
+  state.error = (err && err.message) || '불러오지 못했어요.';
+  state.loading = false;
+  setNote('⚠ ' + esc(state.error) + ' <button type="button" class="link-btn" id="retryBtn" style="margin-left:6px">다시 시도</button>', true);
+  const rb = $('retryBtn'); if (rb) rb.addEventListener('click', () => loadData());
 }
 
-function computeBudget(year) {
-  const list = TX[year];
-  const sumCost = accs => list.filter(t => t.kind === '비용' && accs.includes(t.account)).reduce((a, t) => a + t.supply, 0);
-  const income = list.filter(t => t.kind === '수입').reduce((a, t) => a + t.supply, 0);
-  const totalCost = list.filter(t => t.kind === '비용').reduce((a, t) => a + t.supply, 0);
-  const labor = sumCost(['상용임금', '일용임금', '복리후생비']);
-  const direct = sumCost(['매입원가', '운반비']);
-  const opex = totalCost - labor - direct;
-  return [
-    { label: '수입 총계 (수익 전체)', budget: 58000000, actual: income },
-    { label: '인건비 (상용·일용·복리후생)', budget: 33000000, actual: labor },
-    { label: '매입·사업비 (매입원가·운반비)', budget: 11000000, actual: direct },
-    { label: '운영비 (그 외 비용)', budget: 33000000, actual: opex },
-  ];
+function showForbidden(message){
+  state.forbidden = message || '접근 권한이 없어요.';
+  state.loading = false;
+  $('gateMsg').textContent = state.forbidden;
+  $('gate').hidden = false;
+  $('wrap').hidden = true;
+  document.title = '접근 권한 없음 · 해볼락 재무';
 }
 
-/* ---------- renderers ---------- */
+function loadData(){
+  if (state.loading) return Promise.resolve();
+  state.loading = true;
+  if (!state.ready) setNote('해볼락 재무원장을 불러오는 중…', false);
+  return apiCall('me').then(me => {
+    state.user = me.user || null;
+    state.mode = me.mode || '';
+    state.version = me.version || '';
+    state.year = Number(me.year) || state.year || 2027;
+    return Promise.all([
+      apiCall('getOptions', {}),
+      apiCall('getSummary', {}),
+      apiCall('listEntries', { limit: 5000 }),
+      apiCall('listLog', { limit: 50 }),
+    ]);
+  }).then(([opt, sum, ent, log]) => {
+    state.kinds = opt.kinds || [];
+    state.methods = opt.methods || [];
+    state.accounts = (opt.accounts || []).map(a => {
+      const source = String(a.source || '');
+      return {
+        name: a.name, kind: a.kind, group: API_GROUP_TO_ID[String(a.group || '').trim()] || String(a.group || '').trim() || 'opex',
+        apiGroup: a.group || '', vatRate: Number(a.vatRate) || 0, vatRateText: a.vatRateText || '',
+        vatAuto: !!a.vatAuto, source: source, note: String(a.note || ''), sort: Number(a.sort) || 0,
+        isNew: source.indexOf('2027') >= 0,
+        inLedger: true,
+      };
+    });
+    state.accByName = {};
+    state.accounts.forEach(a => { state.accByName[a.name] = a; });
+    state.entries = ent.entries || [];
+    state.entriesTotal = Number(ent.total) || state.entries.length;
+    state.logs = log.logs || [];
+    applySummary(sum);
+    state.loading = false; state.ready = true; state.error = null;
+    initControls();
+    applyHeader();
+    applyYear();
+    renderAll();
+  }).catch(err => {
+    state.loading = false;
+    if (err && err.code === 'FORBIDDEN') { showForbidden(err.message); return; }
+    showLoadError(err);
+  });
+}
+
+function applyHeader(){
+  const u = state.user || {};
+  $('modeTag').textContent = (state.mode === 'TEST' ? '테스트 연결 · TEST' : '실서비스 연결') + ' · ' + state.year + ' 원장';
+  $('adminBadge').textContent = '👤 ' + (u.name || '') + ' (' + (u.email || '') + ')';
+  $('adminBadge').title = (u.isAdmin ? '관리자' : '사용자') + ' · ' + (u.email || '');
+  $('liveBadge').textContent = state.mode === 'TEST' ? '테스트 모드' : '● 실서비스';
+  const ys = $('yearSelect');
+  ys.innerHTML = `<option value="${state.year}" selected>${state.year}년 · 재무원장</option>`;
+  ys.value = String(state.year);
+  setNote(`<b>${state.year}년 해볼락 재무원장</b>(Google Sheets)과 연결돼 있어요. 거래를 누르면 수정·삭제할 수 있고, 모든 변경은 변경로그에 남아요.`, false);
+}
+
+/* ---------- render: 요약 ---------- */
 function txRowHtml(t) {
-  const acc = ACC_BY_NAME[t.account] || { group: 'opex' };
-  return `<li class="tx" data-id="${esc(t.id)}" data-account="${esc(t.account)}" data-kind="${esc(t.kind)}">` +
-    `<div class="tx-top"><span class="chip cg-${acc.group}">${esc(t.account)}</span>` +
+  const acc = state.accByName[t.account] || { group: 'opex' };
+  const grpClass = ['income', 'purchase', 'opex', 'vat'].indexOf(acc.group) >= 0 ? acc.group : (acc.group === 'assets' || acc.group === 'liab' || acc.group === 'equity' ? 'bs' : acc.group);
+  return `<li class="tx" data-id="${esc(t.id)}" data-account="${esc(t.account)}" data-kind="${esc(t.kind)}" role="button" tabindex="0" title="누르면 수정·삭제">` +
+    `<div class="tx-top"><span class="chip cg-${esc(grpClass)}">${esc(t.account)}</span>` +
     `<strong class="tx-amt num${t.kind === '수입' ? ' in' : ''}">${fmtWon(t.total)}</strong></div>` +
     `<p class="tx-desc">${esc(t.desc)}</p>` +
-    `<p class="tx-meta">${esc(t.date)} · ${esc(t.vendor || '—')}${t.vat ? ` · 부가세 ${fmtWon(t.vat)}` : ''}${t.pay ? ` · ${esc(t.pay)}` : ''}</p></li>`;
+    `<p class="tx-meta">${esc(t.date)} · ${esc(t.vendor || '—')}${t.vat ? ` · 부가세 ${fmtWon(t.vat)}` : ''}${t.method ? ` · ${esc(t.method)}` : ''}${t.id ? ` · ${esc(t.id)}` : ''}</p></li>`;
 }
 
 function renderSummary() {
-  const s = computeStats(state.year);
+  if (!state.ready || !state.stats) return;
+  const s = state.stats;
   const r = $('stat-revenue'), c = $('stat-cost'), p = $('stat-profit'), v = $('stat-vat');
   r.querySelector('.stat-value').textContent = fmtWon(s.revenue);
   r.querySelector('.stat-sub').textContent = `총수익 ${fmtWon(s.totalIncome)} · 보조금 ${fmtWon(s.grant)}`;
   c.querySelector('.stat-value').textContent = fmtWon(s.cost);
-  c.querySelector('.stat-sub').textContent = '부가세 제외 · 영업비용 합계 (샘플)';
+  c.querySelector('.stat-sub').textContent = '부가세 제외 · 비용 합계 (공급가액)';
   p.querySelector('.stat-value').textContent = fmtWon(s.profit);
   p.querySelector('.stat-sub').textContent = `${s.profit >= 0 ? '흑자' : '적자'} · 수익률 ${s.margin.toFixed(1)}% · 총수익 − 총비용`;
   p.classList.toggle('is-neg', s.profit < 0);
   v.querySelector('.stat-value').textContent = fmtWon(s.vatDue);
   v.querySelector('.stat-sub').textContent = `매출세액 ${fmtWon(s.vatOut)} · 매입세액 ${fmtWon(s.vatIn)}`;
 
-  // chart
-  const max = Math.max(1, ...s.monthly.flatMap(m => [m.rev, m.exp]));
+  const max = Math.max(1, ...s.monthly.flatMap(m => [m.revenue, m.cost]));
   const chart = $('chart');
   chart.innerHTML = s.monthly.map((m, i) => {
-    const rh = Math.max(m.rev ? Math.round(m.rev / max * 100) : 0, m.rev ? 2 : 0);
-    const eh = Math.max(m.exp ? Math.round(m.exp / max * 100) : 0, m.exp ? 2 : 0);
-    return `<div class="m-group" data-month="${i + 1}" title="${i + 1}월 매출 ${fmtWon(m.rev)} · 비용 ${fmtWon(m.exp)}">` +
+    const rh = Math.max(m.revenue ? Math.round(m.revenue / max * 100) : 0, m.revenue ? 2 : 0);
+    const eh = Math.max(m.cost ? Math.round(m.cost / max * 100) : 0, m.cost ? 2 : 0);
+    return `<div class="m-group" data-month="${i + 1}" title="${i + 1}월 매출 ${fmtWon(m.revenue)} · 비용 ${fmtWon(m.cost)}">` +
       `<div class="m-bars"><span class="bar rev" style="height:${rh}%"></span><span class="bar exp" style="height:${eh}%"></span></div>` +
       `<span class="m-label">${i + 1}</span></div>`;
   }).join('');
   chart.setAttribute('aria-label', `${state.year}년 월별 매출·비용 막대 그래프 (최대 ${fmtWon(max)})`);
 
-  // recent 5
-  $('recentList').innerHTML = TX[state.year].slice(0, 5).map(txRowHtml).join('');
-  $('recentCount').textContent = '5건';
+  const recent = state.entries.slice(0, 5);
+  $('recentList').innerHTML = recent.length
+    ? recent.map(txRowHtml).join('')
+    : `<li class="tx tx-empty">아직 거래가 없어요 — 거래내역 탭에서 <b>＋ 거래 입력</b>으로 첫 거래를 기록해 보세요.</li>`;
+  $('recentCount').textContent = `${recent.length}건`;
 }
 
-function filteredLedger(year) {
+/* ---------- render: 거래내역 ---------- */
+function filteredLedger() {
   const f = state.ledger;
   const q = f.q.trim().toLowerCase();
-  return TX[year].filter(t => {
+  return state.entries.filter(t => {
     if (f.account !== 'ALL' && t.account !== f.account) return false;
     if (f.kind !== 'ALL' && t.kind !== f.kind) return false;
     if (q) {
-      const hay = `${t.desc} ${t.vendor} ${t.account} ${t.note} ${t.date}`.toLowerCase();
+      const hay = `${t.id} ${t.date} ${t.kind} ${t.account} ${t.desc} ${t.vendor} ${t.note} ${t.method}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1252,19 +1163,23 @@ function filteredLedger(year) {
 }
 
 function renderLedger() {
-  const year = state.year;
-  const all = TX[year];
-  $('ledgerSummary').textContent = `${year}년 · 전체 ${all.length}건 · 합계 ${fmtWon(all.reduce((a, t) => a + t.total, 0))} (부가세 포함)`;
-  const rows = filteredLedger(year);
+  if (!state.ready) return;
+  const all = state.entries;
+  const totalSum = all.reduce((a, t) => a + (Number(t.total) || 0), 0);
+  $('ledgerSummary').textContent = `${state.year}년 · 전체 ${state.entriesTotal}건 · 합계 ${fmtWon(totalSum)} (부가세 포함) · 거래를 누르면 수정·삭제`;
+  const rows = filteredLedger();
   const shown = rows.slice(0, state.ledger.limit);
   const list = $('ledgerList');
-  list.innerHTML = shown.map(txRowHtml).join('');
-  list.hidden = rows.length === 0;
-  $('ledgerEmpty').hidden = rows.length !== 0;
-  $('ledgerCount').textContent = `검색 결과 ${rows.length}건 · 합계 ${fmtWon(rows.reduce((a, t) => a + t.total, 0))}`;
+  list.innerHTML = shown.length
+    ? shown.map(txRowHtml).join('')
+    : (state.entriesTotal === 0 && state.ledger.q === '' && state.ledger.account === 'ALL' && state.ledger.kind === 'ALL'
+      ? `<li class="tx tx-empty">아직 등록된 거래가 없어요 — <b>＋ 거래 입력</b>으로 첫 거래를 기록해 보세요.</li>` : '');
+  list.hidden = shown.length === 0;
+  $('ledgerEmpty').hidden = rows.length !== 0 || list.innerHTML !== '';
+  $('ledgerCount').textContent = `검색 결과 ${rows.length}건 · 합계 ${fmtWon(rows.reduce((a, t) => a + (Number(t.total) || 0), 0))}`;
   const more = $('ledgerMore');
   more.hidden = rows.length <= state.ledger.limit;
-  more.textContent = `더 보기 (남은 ${rows.length - state.ledger.limit}건)`;
+  more.textContent = `더 보기 (남은 ${Math.max(0, rows.length - state.ledger.limit)}건)`;
   const dirty = state.ledger.q !== '' || state.ledger.account !== 'ALL' || state.ledger.kind !== 'ALL';
   $('clearFilter').hidden = !dirty;
 }
@@ -1275,7 +1190,7 @@ function syncLedgerControls() {
   $('filterKind').value = state.ledger.kind;
 }
 
-/* ---------- renderers: 재무제표 ---------- */
+/* ---------- render: 재무제표 ---------- */
 function fsRowHtml(r, attrs) {
   return `<button type="button" class="fs-row acc-row"${attrs || ''}>` +
     `<span class="fs-name">${esc(r.name)}` +
@@ -1284,14 +1199,19 @@ function fsRowHtml(r, attrs) {
     (r.sub ? `<em class="fs-sub">${esc(r.sub)}</em>` : '') +
     `</span><span class="fs-amt num">${fmtWon(r.amount)}</span></button>`;
 }
+function accountFlag(name) {
+  const info = state.accByName[name] || {};
+  return info.note || (name === '서비스수입' ? '매출' : '');
+}
 
 function renderPL() {
+  if (!state.ready || !state.summary) return;
   const y = state.year;
-  const pl = computePL(y);
-  const rows = (list) => list.map(r => fsRowHtml(r, ` data-stmt-account="${esc(r.name)}"`)).join('');
+  const pl = state.summary.pl;
+  const rows = list => list.map(r => fsRowHtml({ name: r.name, amount: r.amount, isNew: !!(state.accByName[r.name] || {}).isNew, flag: accountFlag(r.name) }, ` data-stmt-account="${esc(r.name)}"`)).join('');
   $('seg-pl').innerHTML =
     `<article class="card fs-sheet" id="plSheet">` +
-      `<div class="fs-head"><h3>손익계산서</h3><span class="fs-period">${y}.01.01 ~ 12.31 · 가상 샘플</span></div>` +
+      `<div class="fs-head"><h3>손익계산서</h3><span class="fs-period">${y}.01.01 ~ 12.31 · 해볼락 재무원장</span></div>` +
       `<section class="fs-section" data-section="income">` +
         `<div class="fs-group-head"><span class="fs-group-name">수입</span><span class="fs-group-total num" id="plIncomeTotal">${fmtWon(pl.incomeTotal)}</span></div>` +
         rows(pl.income) +
@@ -1312,39 +1232,44 @@ function renderPL() {
 }
 
 function renderBS() {
+  if (!state.ready || !state.summary) return;
   const y = state.year;
-  const bs = computeBS(y);
-  const mk = (name, amount, flag) => {
-    const a = ACC_BY_NAME[name] || {};
-    return { name, amount, isNew: !!a.isNew, flag: flag || '' };
-  };
-  const assets = BS_ORDER.assets.map(n => mk(n, bs[BS_KEY_BY_NAME[n]], n === '물품구입비' ? '재고성 구분' : ''));
-  const liabs = BS_ORDER.liab.map(n => mk(n, bs[BS_KEY_BY_NAME[n]]));
-  const equity = BS_ORDER.equity.map(n => mk(n, bs[BS_KEY_BY_NAME[n]]));
+  const bs = state.summary.bs;
+  const assetsItems = bs.items.filter(it => it.section === '자산');
+  const liabItems = bs.items.filter(it => it.section === '부채');
+  const equityItems = bs.items.filter(it => it.section === '자본' && it.name.indexOf('이익잉여금') !== 0);
+  const mk = it => ({ name: it.name, amount: it.closing, isNew: !!(state.accByName[it.name] || {}).isNew, flag: accountFlag(it.name) });
+  const retained = bs.retained || { opening: 0, delta: 0, closing: 0 };
+  const retainedSub = `전기이월 ${fmtWon(retained.opening)} + 당기순이익 ${fmtWon(bs.netIncome)}`;
+  const liabEq = bs.liabilitiesTotal + bs.equityTotal;
+  const diff = bs.check.ok ? 0 : bs.check.diff;
+  const balanced = bs.check.ok || Math.abs(diff) < 0.5;
+  const checkTxt = balanced
+    ? (bs.check.text && bs.check.text.indexOf('✓') >= 0 ? bs.check.text : '✓ 자산 = 부채 + 자본 · 균형 일치 (차이 ₩0)')
+    : `자산과 부채 + 자본이 ${fmtWon(diff)} 차이 나요`;
   const rows = list => list.map(r => fsRowHtml(r, ` data-stmt-account="${esc(r.name)}"`)).join('');
-  const retainedSub = `전기이월 ${fmtWon(bs.retainedOpening)} + 당기순이익 ${fmtWon(bs.netIncome)}`;
   $('seg-bs').innerHTML =
     `<article class="card fs-sheet bs-sheet" id="bsSheet">` +
-      `<div class="fs-head"><h3>재무상태표</h3><span class="fs-period">${y}-12-31 기준 · 가상 샘플</span></div>` +
+      `<div class="fs-head"><h3>재무상태표</h3><span class="fs-period">${y}-12-31 기준 · 해볼락 재무원장</span></div>` +
       `<div class="bs-grid">` +
         `<section class="fs-section bs-assets" data-section="assets">` +
           `<div class="fs-group-head"><span class="fs-group-name">자산</span><span class="fs-group-total num" id="bsAssetsTotal">${fmtWon(bs.assetsTotal)}</span></div>` +
-          rows(assets) +
+          rows(assetsItems.map(mk)) +
         `</section>` +
         `<div class="bs-right">` +
           `<section class="fs-section bs-liab" data-section="liab">` +
             `<div class="fs-group-head"><span class="fs-group-name">부채</span><span class="fs-group-total num" id="bsLiabTotal">${fmtWon(bs.liabilitiesTotal)}</span></div>` +
-            rows(liabs) +
+            rows(liabItems.map(mk)) +
           `</section>` +
           `<section class="fs-section bs-equity" data-section="equity">` +
             `<div class="fs-group-head"><span class="fs-group-name">자본 (순자산)</span><span class="fs-group-total num" id="bsEquityTotal">${fmtWon(bs.equityTotal)}</span></div>` +
-            rows(equity) +
-            `<div class="fs-row is-computed" id="bsRetained"><span class="fs-name">이익잉여금(당기순이익)<em class="fs-sub">${retainedSub}</em></span><span class="fs-amt num">${fmtWon(bs.retained)}</span></div>` +
+            rows(equityItems.map(mk)) +
+            `<div class="fs-row is-computed" id="bsRetained"><span class="fs-name">이익잉여금(당기순이익)<em class="fs-sub">${retainedSub}</em></span><span class="fs-amt num">${fmtWon(retained.closing)}</span></div>` +
           `</section>` +
         `</div>` +
       `</div>` +
-      `<div class="fs-result fs-balance" id="bsBalanceSummary"><span>부채 + 자본 합계<small class="bs-check${bs.balanced ? '' : ' bad'}" id="bsCheck">${bs.balanced ? '자산 = 부채 + 자본 · 균형 일치 (차이 ₩0)' : '자산과 부채 + 자본이 ' + fmtWon(bs.diff) + ' 차이 나요'}</small></span><strong class="num" id="bsLiabEquity">${fmtWon(bs.liabilitiesAndEquity)}</strong></div>` +
-      `<p class="table-note">보통예금·현금은 대차 균형(자산 = 부채 + 자본)에 맞춘 가상 샘플 잔액이고, 이익잉여금은 전기이월 + 손익계산서 당기순이익이에요. 자산·부채·자본 과목을 누르면 거래내역으로 이동해요.</p>` +
+      `<div class="fs-result fs-balance" id="bsBalanceSummary"><span>부채 + 자본 합계<small class="bs-check${balanced ? '' : ' bad'}" id="bsCheck">${esc(checkTxt)}</small></span><strong class="num" id="bsLiabEquity">${fmtWon(liabEq)}</strong></div>` +
+      `<p class="table-note">보통예금·현금은 대차 균형(자산 = 부채 + 자본)에 맞춘 잔액(집계_재무제표 수식)이고, 이익잉여금은 전기이월 + 손익계산서 당기순이익이에요. 자산·부채·자본 과목을 누르면 거래내역으로 이동해요.</p>` +
     `</article>`;
 }
 
@@ -1358,12 +1283,14 @@ function setSeg(seg) {
 }
 
 function renderStatements() {
+  if (!state.ready) return;
   const y = state.year;
-  $('statementsSub').textContent = `${y}년 · 손익계산서 · 재무상태표 · 계정과목 ${ACCOUNTS.length}개`;
+  $('statementsSub').textContent = `${y}년 · 손익계산서 · 재무상태표 · 계정과목 ${state.accounts.length + 1}개`;
   setSeg(state.seg);
 }
 
 function renderAccounts() {
+  if (!state.ready) return;
   const home = $('accountsHome'), detail = $('accountDetail');
   if (state.accountDetail) {
     home.hidden = true;
@@ -1374,12 +1301,13 @@ function renderAccounts() {
   home.hidden = false;
   detail.hidden = true;
 
-  const list = TX[state.year];
-  const agg = {};
-  list.forEach(t => { const a = agg[t.account] || (agg[t.account] = { n: 0, sum: 0 }); a.n++; a.sum += t.total; });
+  const agg = state.summary ? state.summary.byAccount : {};
+  $('accountsIntro').textContent = `2026년 엑셀 31개 시트 이름 그대로 + 2027 표준 계정 7개 = 38개 · 묶음별로 모아 보았어요. 누르면 해당 과목 내역만 보여요.`;
 
   $('accountGroups').innerHTML = GROUPS.map(g => {
-    const accs = ACCOUNTS.filter(a => a.group === g.id);
+    const accs = g.id === 'budget'
+      ? [{ name: '예산현황', group: 'budget', kind: '총괄', inLedger: false }]
+      : state.accounts.filter(a => a.group === g.id);
     if (!accs.length) return '';
     const items = accs.map(a => {
       if (a.inLedger === false) {
@@ -1387,13 +1315,13 @@ function renderAccounts() {
           `<span class="acc-name"><i class="dot dot-${g.tint}"></i><span class="acc-label">${esc(a.name)}</span></span>` +
           `<span class="acc-meta"><span>총괄</span><b>예산 대비 집행</b></span></button>`;
       }
-      const x = agg[a.name] || { n: 0, sum: 0 };
+      const x = agg[a.name] || { count: 0, total: 0 };
       const flag = a.isNew ? `<span class="acc-flag"><span class="badge-new">2027 신규</span></span>` : '';
-      const meta = `<span>${x.n}건</span>`;
+      const meta = `<span>${x.count}건</span>`;
       return `<button type="button" class="acc-item${a.isNew ? ' is-new' : ''}" data-account="${esc(a.name)}" data-group="${g.id}"${a.isNew ? ' data-new="1"' : ''}>` +
         `<span class="acc-name"><i class="dot dot-${g.tint}"></i><span class="acc-label">${esc(a.name)}</span></span>` +
         flag +
-        `<span class="acc-meta">${meta}<b>${fmtWon(x.sum)}</b></span></button>`;
+        `<span class="acc-meta">${meta}<b>${fmtWon(x.total)}</b></span></button>`;
     }).join('');
     return `<section class="acc-group" data-group="${g.id}">` +
       `<div class="group-head"><h3>${esc(g.name)}</h3><span class="count">${accs.length}</span><span class="rule"></span></div>` +
@@ -1401,64 +1329,44 @@ function renderAccounts() {
   }).join('');
 }
 
-function budgetHtml(year) {
-  const rows = computeBudget(year);
+function budgetHtml() {
+  const rows = (state.summary && state.summary.budget) || [];
+  if (!rows.length) return `<div class="card budget-wrap"><h3>예산현황 · 예산 대비 집행</h3><p class="table-note">예산현황 시트를 읽지 못했어요.</p></div>`;
   return `<div class="card budget-wrap">` +
-    `<h3>예산현황 · 예산 대비 집행 <span class="count">샘플 예산</span></h3>` +
+    `<h3>예산현황 · 예산 대비 집행 <span class="count">예산현황 시트</span></h3>` +
     `<table class="budget-table"><thead><tr><th>항목</th><th>예산</th><th>집행</th><th>잔액</th></tr></thead><tbody>` +
     rows.map(r => {
-      const left = r.budget - r.actual;
-      return `<tr><th>${esc(r.label)}</th><td>${fmtWon(r.budget)}</td><td>${fmtWon(r.actual)}</td><td class="${left < 0 ? 'is-over' : ''}">${fmtWon(left)}</td></tr>`;
+      const left = r.left !== null ? r.left : (r.budget !== null ? r.budget - r.actual : null);
+      return `<tr><th>${esc(r.label)}</th><td>${r.budget === null ? '—' : fmtWon(r.budget)}</td><td>${fmtWon(r.actual)}</td><td class="${left !== null && left < 0 ? 'is-over' : ''}">${left === null ? '—' : fmtWon(left)}</td></tr>`;
     }).join('') +
-    `</tbody></table><p class="table-note">예산 숫자는 예시(샘플)이고, 집행 금액은 ${year}년 거래내역에서 자동으로 합산했어요.</p></div>`;
+    `</tbody></table><p class="table-note">예산 숫자는 <code>예산현황</code> 시트에 입력하고, 집행 금액은 ${state.year}년 거래내역에서 자동으로 합산했어요.</p></div>`;
 }
 
 function renderAccountDetail() {
   const name = state.accountDetail;
-  const a = ACC_BY_NAME[name];
-  if (!a) { state.accountDetail = null; renderAccounts(); return; }
-  $('accountDetailTitle').textContent = name;
   const body = $('accountDetailBody');
   const toLedger = $('accountToLedger');
-
-  if (a.inLedger === false) {
+  $('accountDetailTitle').textContent = name;
+  if (name === '예산현황') {
     $('accountDetailMeta').textContent = `${state.year}년 · 총괄 시트 (예산 대비 집행)`;
     $('accountDetailTotal').textContent = '';
-    body.innerHTML = budgetHtml(state.year);
+    body.innerHTML = budgetHtml();
     toLedger.hidden = true;
     return;
   }
-  const rows = TX[state.year].filter(t => t.account === name);
-  const sum = rows.reduce((s, t) => s + t.total, 0);
+  const a = state.accByName[name];
+  if (!a) { state.accountDetail = null; renderAccounts(); return; }
+  const rows = state.entries.filter(t => t.account === name);
+  const sum = rows.reduce((s, t) => s + (Number(t.total) || 0), 0);
   let meta = `${state.year}년 · ${rows.length}건 · 합계(부가세 포함)`;
-  const bk = BS_KEY_BY_NAME[name];
-  if (bk) meta += ` · 재무상태표 잔액 ${fmtWon(computeBS(state.year)[bk])}`;
+  const bsItem = state.summary && state.summary.bs ? state.summary.bs.items.find(it => it.name === name) : null;
+  if (bsItem) meta += ` · 재무상태표 잔액 ${fmtWon(bsItem.closing)}`;
   $('accountDetailMeta').textContent = meta;
   $('accountDetailTotal').textContent = fmtWon(sum);
   body.innerHTML = rows.length
     ? `<ul class="txlist card" id="accountDetailList">${rows.map(txRowHtml).join('')}</ul>`
     : `<p class="empty card">이 과목 내역이 없어요.</p>`;
   toLedger.hidden = false;
-}
-
-function vatHalf(year) {
-  const list = TX[year];
-  const half = (a, b) => {
-    let out = 0, inn = 0;
-    for (const t of list) {
-      const m = Number(t.date.slice(5, 7));
-      if (m < a || m > b) continue;
-      if (t.kind === '수입') out += t.vat;
-      else if (t.kind === '비용' || t.kind === '자산') inn += t.vat;
-    }
-    return { out, inn, due: out - inn };
-  };
-  const h1 = half(1, 6), h2 = half(7, 12);
-  return [
-    { label: '1기 (1~6월)', ...h1 },
-    { label: '2기 (7~12월)', ...h2 },
-    { label: '합계', out: h1.out + h2.out, inn: h1.inn + h2.inn, due: h1.due + h2.due, total: true },
-  ];
 }
 
 function monthEndDates(year) {
@@ -1474,78 +1382,71 @@ function backupFileName(year, dateStr, v) {
 }
 
 function renderExport() {
+  if (!state.ready) return;
   const y = state.year;
-  const ro = y === 2026;
-  // storage map (account split)
   $('backup1Year').textContent = String(y);
   $('backup2Year').textContent = String(y);
-  $('exportCount').textContent = `${y}년 ${TX[y].length}건 · 샘플`;
+  $('exportCount').textContent = `${y}년 ${state.entries.length}건 · 실서비스`;
 
-  // auto backup preview list
   const autoList = $('autoBackupList');
-  const note2026 = $('autoBackup2026Note');
-  if (ro) {
-    autoList.hidden = true;
-    $('autoBackupBadge').hidden = true;
-    $('autoBackupNote').hidden = true;
-    note2026.hidden = false;
-  } else {
-    autoList.hidden = false;
-    $('autoBackupBadge').hidden = false;
-    $('autoBackupNote').hidden = false;
-    note2026.hidden = true;
-    autoList.innerHTML = monthEndDates(y).map((ds, i) => {
-      const fn = backupFileName(y, ds, 1);
-      return `<li data-backup-date="${ds}"><span class="fname">${esc(fn)}</span>` +
-        `<span class="marks"><span class="mark b1">#1 himiki</span><span class="mark b2">#2 admin</span></span></li>`;
-    }).join('');
-  }
+  $('autoBackup2026Note').hidden = true;
+  autoList.hidden = false;
+  $('autoBackupBadge').hidden = false;
+  $('autoBackupNote').hidden = false;
+  autoList.innerHTML = monthEndDates(y).map((ds) => {
+    const fn = backupFileName(y, ds, 1);
+    return `<li data-backup-date="${ds}"><span class="fname">${esc(fn)}</span>` +
+      `<span class="marks"><span class="mark b1">#1 himiki</span><span class="mark b2">#2 admin</span></span></li>`;
+  }).join('');
 
-  // VAT table
-  const rows = vatHalf(y);
-  $('vatTable').querySelector('tbody').innerHTML = rows.map(r =>
-    `<tr class="${r.total ? 'total' : ''}"><th>${esc(r.label)}</th><td>${fmtWon(r.out)}</td><td>${fmtWon(r.inn)}</td><td>${fmtWon(r.due)}</td></tr>`
+  const vatRows = (state.summary && state.summary.vat) || [];
+  $('vatTable').querySelector('tbody').innerHTML = vatRows.map(r =>
+    `<tr class="${r.isTotal ? 'total' : ''}"><th>${esc(r.label)}</th><td>${fmtWon(r.out)}</td><td>${fmtWon(r.inTotal)}</td><td>${fmtWon(r.due)}</td></tr>`
   ).join('');
 
+  renderLogs();
   renderBackups();
+}
+
+function renderLogs() {
+  const ul = $('logList'); if (!ul) return;
+  const logs = state.logs || [];
+  $('logCount').textContent = `${logs.length}건`;
+  if (!logs.length) { ul.innerHTML = `<li class="tx tx-empty">아직 변경 기록이 없어요.</li>`; return; }
+  ul.innerHTML = logs.map(l =>
+    `<li class="tx"><div class="tx-top"><span class="tx-desc">${esc(l.action || '')} · ${esc(l.id || '')}</span><span class="tx-meta">${esc(l.time || '')}</span></div>` +
+    `<p class="tx-meta">${esc(l.email || '')}</p></li>`
+  ).join('');
 }
 
 function renderBackups() {
   const ul = $('backupList');
   if (!state.backups.length) {
-    ul.innerHTML = `<li class="backup-empty">아직 내보낸 파일이 없어요 — 버튼을 누르면 여기에 표시됩니다 (모의 화면).</li>`;
+    ul.innerHTML = `<li class="backup-empty">아직 내려받은 파일이 없어요 — 버튼을 누르면 여기에 표시됩니다.</li>`;
     return;
   }
   ul.innerHTML = state.backups.map(b =>
-    `<li><span class="b-name">${esc(b.name)}</span><span>${esc(b.year)}년 · ${b.count}건 · ${esc(b.at)} · 모의</span></li>`
+    `<li><span class="b-name">${esc(b.name)}</span><span>${esc(b.year)}년 · ${b.count}건 · ${esc(b.at)}</span></li>`
   ).join('');
 }
 
 function applyYear() {
   const y = state.year;
-  const ro = y === 2026;
-  $('readonlyBadge').hidden = !ro;
-  $('heroSub').textContent = ro
-    ? '지역청년문화 사회적협동조합 · 2026년 · 읽기 전용'
-    : '지역청년문화 사회적협동조합 · 2027년 장부 (기본)';
-
+  $('heroSub').textContent = `지역청년문화 사회적협동조합 · ${y}년 해볼락 재무원장`;
   const btn = $('addTxBtn');
-  btn.disabled = ro;
-  btn.setAttribute('aria-disabled', ro ? 'true' : 'false');
-  btn.textContent = ro ? '🔒 거래 입력 · 읽기 전용' : '＋ 거래 입력';
-  $('ledgerRoNote').hidden = !ro;
-
+  btn.disabled = false;
+  btn.removeAttribute('aria-disabled');
+  btn.textContent = '＋ 거래 입력';
+  $('ledgerRoNote').hidden = true;
   $('sheetTitle').textContent = `새 거래 입력 · ${y}년`;
-
-  $('exportYearTitle').textContent = ro ? '2026년 자료 엑셀(.xlsx) 내보내기' : '2027년 원장 엑셀(.xlsx) 백업';
-  $('exportDesc').textContent = ro
-    ? '기존 31개 시트 엑셀 원본을 기준으로 정리한 .xlsx를 내려받습니다. 원본은 팀 폴더 그 자리에서 읽기만 하며 변하지 않습니다.'
-    : '통합 거래내역 1장을 기준으로 계정과목·월별·부가세 집계 시트를 함께 묶어 .xlsx 파일 하나로 내려받습니다. 언제든 원래 엑셀 흐름으로 돌아갈 수 있는 보험입니다.';
-  $('btnExportXlsx').textContent = ro ? '2026년 자료 .xlsx로 내보내기 (모의)' : '지금 .xlsx로 내보내기 (모의)';
-  document.body.classList.toggle('is-readonly', ro);
+  $('exportYearTitle').textContent = `${y}년 원장 거래내역 내보내기`;
+  $('exportDesc').textContent = '거래내역 시트의 모든 거래를 CSV 파일 하나로 내려받아요 (엑셀에서 바로 열 수 있는 UTF-8 BOM).';
+  $('btnExportXlsx').textContent = '거래내역 CSV로 내보내기';
+  document.body.classList.remove('is-readonly');
 }
 
 function renderAll() {
+  if (!state.ready) return;
   renderSummary();
   renderLedger();
   renderStatements();
@@ -1561,6 +1462,7 @@ function setTab(tab) {
     b.classList.toggle('active', on);
   });
   ['summary', 'ledger', 'statements', 'export'].forEach(v => { $('view-' + v).hidden = (v !== tab); });
+  if (!state.ready) return;
   if (tab === 'summary') renderSummary();
   if (tab === 'ledger') renderLedger();
   if (tab === 'statements') renderStatements();
@@ -1587,38 +1489,66 @@ function toast(msg) {
 }
 
 /* ---------- entry sheet ---------- */
-function buildEntryAccounts(kind) {
+function buildEntryAccounts(kind, selected) {
   const sel = $('f-account');
-  const accs = LEDGER_ACCOUNTS.filter(a => a.kind === kind);
+  const accs = state.accounts.filter(a => a.kind === kind);
   sel.innerHTML = accs.map(a => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join('');
-  if (accs.length) sel.value = accs[0].name;
+  if (selected && accs.some(a => a.name === selected)) sel.value = selected;
+  else if (accs.length) sel.value = accs[0].name;
 }
 function updateEntryTotal() {
   const supply = Number($('f-supply').value || 0) || 0;
   const vat = Number($('f-vat').value || 0) || 0;
   $('f-total').textContent = fmtWon(supply + vat);
 }
+function vatForAccount(name, supply) {
+  const a = state.accByName[name];
+  const rate = a ? (Number(a.vatRate) || 0) : 0;
+  return Math.round(Number(supply || 0) * rate);
+}
 function autoVatFromSupply() {
   if (state.vatManual) return;
   const supply = Number($('f-supply').value || 0) || 0;
-  $('f-vat').value = supply ? vatFor($('f-account').value, supply) : 0;
+  $('f-vat').value = supply ? vatForAccount($('f-account').value, supply) : 0;
   updateEntryTotal();
 }
-function openSheet() {
-  if (state.year !== 2027) return;
+function openEntrySheet(entry) {
+  state.editing = entry ? entry.id : null;
   state.vatManual = false;
   const form = $('entryForm');
   form.reset();
-  $('f-date').min = `${state.year}-01-01`;
-  $('f-date').max = `${state.year}-12-31`;
-  $('f-date').value = `${state.year}-01-01`;
-  $('f-kind').value = '수입';
-  buildEntryAccounts('수입');
-  $('f-pay').value = '계좌이체';
-  $('f-by').value = '백승열';
-  $('f-vat').value = 0;
-  $('f-total').textContent = fmtWon(0);
+  const y = state.year;
+  $('f-date').min = `${y}-01-01`;
+  $('f-date').max = `${y}-12-31`;
+  $('f-kind').innerHTML = state.kinds.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  $('f-pay').innerHTML = state.methods.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  $('f-by').value = (state.user && state.user.name) || '';
   $('entryError').hidden = true;
+  if (entry) {
+    $('sheetTitle').textContent = `거래 수정 · ${entry.id}`;
+    $('f-date').value = entry.date || `${y}-01-01`;
+    $('f-kind').value = state.kinds.indexOf(entry.kind) >= 0 ? entry.kind : (state.kinds[0] || '수입');
+    buildEntryAccounts($('f-kind').value, entry.account);
+    $('f-desc').value = entry.desc || '';
+    $('f-vendor').value = entry.vendor || '';
+    $('f-supply').value = entry.supply === null || entry.supply === undefined ? '' : entry.supply;
+    $('f-vat').value = entry.vat === null || entry.vat === undefined ? 0 : entry.vat;
+    if (entry.method && state.methods.indexOf(entry.method) >= 0) $('f-pay').value = entry.method;
+    $('f-evidence').value = entry.evidence || '';
+    $('f-note').value = entry.note || '';
+    $('entryDelete').hidden = false;
+    $('entrySave').textContent = '변경 저장';
+  } else {
+    $('sheetTitle').textContent = `새 거래 입력 · ${y}년`;
+    $('f-date').value = `${y}-01-01`;
+    $('f-kind').value = state.kinds.indexOf('수입') >= 0 ? '수입' : (state.kinds[0] || '수입');
+    buildEntryAccounts($('f-kind').value);
+    $('f-pay').value = state.methods.indexOf('계좌이체') >= 0 ? '계좌이체' : (state.methods[0] || '');
+    $('f-vat').value = 0;
+    $('entryDelete').hidden = true;
+    $('entrySave').textContent = '원장에 저장';
+  }
+  updateEntryTotal();
   $('sheetBackdrop').hidden = false;
   $('entrySheet').hidden = false;
   document.body.classList.add('sheet-open');
@@ -1628,6 +1558,7 @@ function closeSheet() {
   $('sheetBackdrop').hidden = true;
   $('entrySheet').hidden = true;
   document.body.classList.remove('sheet-open');
+  state.editing = null;
 }
 function showEntryError(msg) {
   const el = $('entryError');
@@ -1636,8 +1567,9 @@ function showEntryError(msg) {
 }
 function submitEntry(e) {
   e.preventDefault();
-  if (state.year !== 2027) return;
+  if (state.loading || !state.ready) return;
   const date = $('f-date').value;
+  const kind = $('f-kind').value;
   const account = $('f-account').value;
   const desc = $('f-desc').value.trim();
   const vendor = $('f-vendor').value.trim();
@@ -1648,63 +1580,98 @@ function submitEntry(e) {
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return showEntryError('날짜를 입력해 주세요.');
   if (!date.startsWith(String(state.year))) return showEntryError(`${state.year}년 장부에는 ${state.year}년 날짜만 저장할 수 있어요.`);
-  if (!account || !ACC_BY_NAME[account] || ACC_BY_NAME[account].inLedger === false) return showEntryError('계정과목을 선택해 주세요.');
+  const acc = state.accByName[account];
+  if (!account || !acc || acc.inLedger === false) return showEntryError('계정과목을 선택해 주세요.');
+  if (acc.kind !== kind) return showEntryError(`${account}은(는) ${acc.kind} 구분에서만 쓸 수 있어요.`);
   if (!desc) return showEntryError('적요를 입력해 주세요.');
   if (supplyRaw === '' || !Number.isFinite(supply) || supply < 0) return showEntryError('공급가액을 0 이상의 숫자로 입력해 주세요.');
   if (!Number.isFinite(vat) || vat < 0) return showEntryError('부가세를 0 이상의 숫자로 입력해 주세요.');
 
-  const acc = ACC_BY_NAME[account];
-  const tx = {
-    id: 'new-' + (++state.newSeq),
-    date, kind: acc.kind, account,
-    desc, vendor: vendor || '—',
-    supply, vat, total: supply + vat,
-    pay: $('f-pay').value,
-    evidence: $('f-evidence').value.trim(),
-    note: $('f-note').value.trim(),
-    by: '백승열',
-    updated: nowStamp(),
+  const payload = {
+    date, kind, account, desc, vendor: vendor, supply, vat,
+    method: $('f-pay').value, evidence: $('f-evidence').value.trim(), note: $('f-note').value.trim(),
   };
-  TX[state.year].push(tx);
-  TX[state.year].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1)));
+  const editing = state.editing;
+  const saveBtn = $('entrySave');
+  const oldLabel = saveBtn.textContent;
+  saveBtn.disabled = true; saveBtn.textContent = '저장 중…';
+  const req = editing ? apiCall('updateEntry', Object.assign({ id: editing }, payload)) : apiCall('createEntry', payload);
+  req.then(res => {
+    saveBtn.disabled = false; saveBtn.textContent = oldLabel;
+    closeSheet();
+    state.ledger = { q: '', account: 'ALL', kind: 'ALL', limit: 20 };
+    syncLedgerControls();
+    const savedId = res && res.entry ? res.entry.id : (editing || '');
+    toast(editing ? `거래 ${editing}를 수정했어요` : `${date} 거래를 저장했어요 · ${savedId}`);
+    return loadData();
+  }).catch(err => {
+    saveBtn.disabled = false; saveBtn.textContent = oldLabel;
+    showEntryError((err && err.message) || '저장하지 못했어요.');
+  });
+}
+function deleteEditingEntry() {
+  const id = state.editing;
+  if (!id) return;
+  if (!window.confirm(`이 거래(${id})를 삭제할까요?\n원장에서 값이 지워지고 변경로그가 남아요.`)) return;
+  const delBtn = $('entryDelete');
+  delBtn.disabled = true;
+  apiCall('deleteEntry', { id }).then(() => {
+    delBtn.disabled = false;
+    closeSheet();
+    toast(`거래 ${id}를 삭제했어요`);
+    return loadData();
+  }).catch(err => {
+    delBtn.disabled = false;
+    showEntryError((err && err.message) || '삭제하지 못했어요.');
+  });
+}
 
-  closeSheet();
-  state.ledger = { q: '', account: 'ALL', kind: 'ALL', limit: 20 };
-  syncLedgerControls();
-  renderAll();
-  toast(`${date} 거래를 샘플 원장에 추가했어요 · 새로고침하면 초기화`);
+/* ---------- 거래내역 CSV 다운로드 ---------- */
+function downloadLedgerCsv() {
+  const head = ['거래ID','날짜','구분','계정과목','적요','거래처','공급가액','부가세','합계','결제수단','증빙링크','비고','등록자','수정일시'];
+  const q = v => { const s = (v === null || v === undefined) ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = state.entries.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.id || '').localeCompare(String(b.id || '')));
+  const lines = [head.join(',')].concat(rows.map(t => [t.id, t.date, t.kind, t.account, t.desc, t.vendor, t.supply, t.vat, t.total, t.method, t.evidence, t.note, t.registrant, t.updatedAt].map(q).join(',')));
+  const csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  const stamp = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const name = `해볼락_재무_거래내역_${state.year}_${stamp}.csv`;
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => { URL.revokeObjectURL(url); }, 3000);
+  state.backups.unshift({ name: name, year: state.year, count: rows.length, at: '방금 전' });
+  renderBackups();
+  toast(`거래내역 ${rows.length}건을 CSV로 내려받았어요`);
 }
 
 /* ---------- init controls ---------- */
 function initControls() {
-  // filter account (37개 계정과목 드롭다운, 예산현황 제외)
   const fa = $('filterAccount');
   let html = `<option value="ALL">계정과목: 전체</option>`;
   GROUPS.forEach(g => {
-    const accs = LEDGER_ACCOUNTS.filter(a => a.group === g.id);
+    if (g.id === 'budget') return;
+    const accs = state.accounts.filter(a => a.group === g.id);
     if (!accs.length) return;
     html += `<optgroup label="${esc(g.name)}">` + accs.map(a => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join('') + `</optgroup>`;
   });
   fa.innerHTML = html;
 
-  const fk = $('filterKind');
-  fk.innerHTML = `<option value="ALL">구분: 전체</option>` + KINDS.map(k => `<option value="${k}">${k}</option>`).join('');
-
-  const ekind = $('f-kind');
-  ekind.innerHTML = KINDS.map(k => `<option value="${k}">${k}</option>`).join('');
-  $('f-pay').innerHTML = PAY_METHODS.map(p => `<option value="${p}">${p}</option>`).join('');
+  $('filterKind').innerHTML = `<option value="ALL">구분: 전체</option>` + state.kinds.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  if (state.ledger.account !== 'ALL' && !state.accounts.some(a => a.name === state.ledger.account)) state.ledger.account = 'ALL';
+  if (state.ledger.kind !== 'ALL' && state.kinds.indexOf(state.ledger.kind) < 0) state.ledger.kind = 'ALL';
+  syncLedgerControls();
+  $('f-kind').innerHTML = state.kinds.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  $('f-pay').innerHTML = state.methods.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
 }
 
 /* ---------- events ---------- */
 function bindEvents() {
   $('yearSelect').addEventListener('change', () => {
-    state.year = Number($('yearSelect').value);
-    state.accountDetail = null;
-    state.ledger = { q: '', account: 'ALL', kind: 'ALL', limit: 20 };
-    syncLedgerControls();
-    closeSheet();
-    applyYear();
-    renderAll();
+    // 원장은 한 해(기준 연도)만 서빙한다 — 선택지가 하나뿐이라 값이 바뀌지 않는다.
+    $('yearSelect').value = String(state.year);
   });
 
   document.querySelector('.tabs').addEventListener('click', e => {
@@ -1718,20 +1685,17 @@ function bindEvents() {
     window.scrollTo(0, 0);
   }));
 
-  // 재무제표 3세그먼트 (손익계산서 · 재무상태표 · 계정과목)
   document.querySelector('.seg').addEventListener('click', e => {
     const b = e.target.closest('.seg-btn');
     if (!b) return;
     setSeg(b.dataset.seg);
     window.scrollTo(0, 0);
   });
-  // 손익계산서 · 재무상태표 계정 행 클릭 → 거래내역 탭에서 그 과목만 필터
   $('view-statements').addEventListener('click', e => {
     const row = e.target.closest('button[data-stmt-account]');
     if (!row) return;
     goLedgerForAccount(row.dataset.stmtAccount);
   });
-  // 운영비 17종 접기/펴기 상태 유지
   $('seg-pl').addEventListener('toggle', e => {
     if (e.target && e.target.id === 'opexDetails') state.opexOpen = !!e.target.open;
   }, true);
@@ -1746,11 +1710,27 @@ function bindEvents() {
   });
   $('ledgerMore').addEventListener('click', () => { state.ledger.limit += 20; renderLedger(); });
 
-  $('addTxBtn').addEventListener('click', () => { if (!state.year || state.year === 2027) openSheet(); });
+  $('addTxBtn').addEventListener('click', () => { if (state.ready) openEntrySheet(null); });
   $('entryCancel').addEventListener('click', closeSheet);
   $('entryCancel2').addEventListener('click', closeSheet);
   $('sheetBackdrop').addEventListener('click', closeSheet);
   $('entryForm').addEventListener('submit', submitEntry);
+  $('entryDelete').addEventListener('click', deleteEditingEntry);
+
+  // 거래 행 클릭(요약 최근거래 · 거래내역 · 계정 상세) → 수정·삭제 시트
+  document.addEventListener('click', e => {
+    const li = e.target.closest('.tx[data-id]');
+    if (!li) return;
+    const entry = state.entries.find(x => x.id === li.dataset.id);
+    if (entry) openEntrySheet(entry);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const li = e.target.closest && e.target.closest('.tx[data-id]');
+    if (!li) return;
+    const entry = state.entries.find(x => x.id === li.dataset.id);
+    if (entry) { e.preventDefault(); openEntrySheet(entry); }
+  });
 
   $('f-kind').addEventListener('change', () => {
     buildEntryAccounts($('f-kind').value);
@@ -1779,26 +1759,15 @@ function bindEvents() {
     goLedgerForAccount(name);
   });
 
-  $('btnExportXlsx').addEventListener('click', () => {
-    const y = state.year;
-    const d = new Date();
-    const hhmm = `${pad2(d.getHours())}${pad2(d.getMinutes())}`;
-    const dateStr = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-    const name = `${y}년_해볼락_재무원장_내보내기_${dateStr}_${hhmm}.xlsx`;
-    state.backups.unshift({ name, year: y, count: TX[y].length, at: '방금 전' });
-    renderBackups();
-    toast('프로토타입이라 실제 파일은 만들어지지 않아요 (모의 화면)');
-  });
+  $('btnExportXlsx').addEventListener('click', () => { if (state.ready) downloadLedgerCsv(); });
 }
 
 /* ---------- boot ---------- */
 initControls();
 bindEvents();
-$('yearSelect').value = '2027';
-state.year = 2027;
-applyYear();
 renderAll();
 setTab('summary');
+loadData();
 
 /* ---------- 홈 화면에 추가(앱 설치) — 버튼 + 플랫폼별 2컷 안내 ---------- */
 (function(){

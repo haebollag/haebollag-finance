@@ -1,7 +1,6 @@
 /* 해볼락 재무(finance.haebollag.com) 서비스워커 — 네트워크 우선(network-first), 오프라인일 때만 캐시 사용.
- * 같은 출처(same-origin) GET만 다룬다. 외부 요청·비GET은 건드리지 않는다.
- * 앱은 정적 UI만 담고(샘플 체험 모드 · 외부 API 호출 0), 모두 가상 샘플 숫자다. */
-const CACHE = 'haebollag-finance-v1';
+ * 같은 출처(same-origin) GET만 다루고, /api 요청과 GET이 아닌 요청은 절대 가로채거나 캐시하지 않는다. */
+const CACHE = 'haebollag-finance-v2';
 const SHELL = ['/', '/index.html', '/manifest.json?v=1', '/icon-192.png?v=1', '/icon-512.png?v=1',
   '/icon-maskable-512.png?v=1', '/apple-touch-icon.png?v=1', '/favicon-32.png?v=1', '/favicon-16.png?v=1', '/favicon.ico?v=1'];
 
@@ -25,6 +24,7 @@ self.addEventListener('fetch', (event) => {
   try { url = new URL(req.url); } catch (e) { return; }
   if (req.method !== 'GET') return;
   if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/api' || url.pathname.indexOf('/api/') === 0) return;
 
   event.respondWith(
     fetch(req)
